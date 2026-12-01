@@ -155,7 +155,7 @@ public class JefeSupay : MonoBehaviour, IGolpeable, IJefe
             {
                 float ang = (angBase - apertura / 2f + apertura * i / (cantidad - 1)) * Mathf.Deg2Rad;
                 Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
-                GameObject f = Instantiate(prefabFuego, rb.position + dir * 1.6f, Quaternion.identity);
+                GameObject f = Reciclador.Obtener(prefabFuego, rb.position + dir * 1.6f, Quaternion.identity);
                 ProyectilFuego p = f.GetComponent<ProyectilFuego>();
                 if (p != null) p.Lanzar(dir * velocidadFuego);
             }
@@ -201,7 +201,7 @@ public class JefeSupay : MonoBehaviour, IGolpeable, IJefe
         {
             float x = Random.Range(xMin - 1f, xMax + 1f);
             float y = cam != null ? cam.transform.position.y + cam.orthographicSize - 0.4f : 6f;
-            Instantiate(prefabRoca, new Vector3(x, y, 0f), Quaternion.identity);
+            Reciclador.Obtener(prefabRoca, new Vector3(x, y, 0f), Quaternion.identity);
             yield return new WaitForSeconds(0.6f);
         }
         yield return new WaitForSeconds(0.6f);

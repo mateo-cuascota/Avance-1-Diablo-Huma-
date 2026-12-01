@@ -1,9 +1,11 @@
-# Diablo Huma: Guardián de los Andes · Avance Parcial 1
+# Diablo Huma: Guardián de los Andes · Proyecto Final
+
+*(Empezó como el documento del Avance Parcial 1; las secciones de las Fases 1 a 8 son del Proyecto Final.)*
 
 ## Idea del juego
 Plataformas 2D con identidad andina ecuatoriana. Durante el **Inti Raymi**, los **Supay** (espíritus de la oscuridad) roban los **Inti**, los soles sagrados. El **Diablo Huma**, guardián de los Andes, usa su **látigo sagrado** para vencerlos, recuperar todos los Inti y devolver la luz a su pueblo.
 
-**Flujo:** Menú principal → Historia (6 escenas narradas) → Nivel 1 → Victoria o Game Over → Reintentar o volver al menú.
+**Flujo:** Menú principal → Historia (6 escenas narradas, solo la primera vez) → Mapa de los Andes → Nivel 1 (Gran Supay) → recompensa: látigo gancho y se abre el Nivel 2 → Nivel 2 (bosque, persecución y Ukuku) → ¡Juego completado! → Créditos.
 
 ## Cómo se cumple cada punto de la rúbrica
 
@@ -28,6 +30,40 @@ Plataformas 2D con identidad andina ecuatoriana. Durante el **Inti Raymi**, los 
 5. **El personaje se pegaba a las paredes** en el aire por la fricción. Se agregó un material sin fricción.
 6. **La cámara temblaba** al seguir al jugador. Se activó la interpolación y se añadieron límites.
 7. **API obsoleta de Unity 6.6:** `FindFirstObjectByType` se reemplazó por `FindAnyObjectByType`.
+8. **El juego se congelaba al perder todas las vidas:** un HUD de una versión anterior daba `NullReferenceException` y nunca aparecía el Game Over. Ahora el HUD comprueba cada referencia.
+9. **"Scene 'Creditos' couldn't be loaded":** las escenas nuevas no estaban en el Build. El constructor las registra (también en el Build Profile Web) y, si falta una escena, el juego abre otra de respaldo en vez de trabarse (`Progreso.EscenaSegura`).
+10. **El constructor corría con código viejo** cuando Unity no había terminado de compilar. Ahora detecta scripts sin compilar y avisa (`CodigoSinCompilar`).
+11. **Los botones "Probar..." fallaban** si faltaba la escena o el juego estaba en Play: ahora detienen el Play y construyen solos.
+12. **El látigo de fuego vaciaba la vida del Ukuku en un solo aturdimiento:** se agregó un tope de daño por aturdimiento.
+13. **La llegada de los jefes se veía extraña:** los muros aparecían de golpe, el Ukuku "corría en el aire" y los mensajes se encimaban. Ahora es una cinemática: los muros suben desde el suelo, tiembla la tierra, el oso cae con impacto y la cámara hace un primer plano.
+14. **Objetos que se creaban y destruían sin parar** (destellos, partículas, rocas, bolas de fuego): ahora se reutilizan con un reciclador (*object pooling*).
+15. **Nombre del juego equivocado** en la versión web ("Taller Animación simple..."): corregido a "Diablo Huma: Guardián de los Andes".
+16. **Poses del oso con piezas cruzadas** (correr, golpe y liberación): se corrigieron con una vista previa antes de pasarlas a Unity.
+17. **Rayos de luz opacos en el cielo del bosque:** se dibujaban sin transparencia; ahora se mezclan en una capa aparte.
+
+## Rendimiento (Fase 8)
+**Cómo medir:** en cualquier nivel pulsa **F1** (panel de depuración) y **F7** (prueba de 10 s). El resultado aparece en pantalla y en la Console. También se puede abrir el **Profiler** de Unity (*Window → Analysis → Profiler*) y guardar una captura de las zonas más pesadas.
+
+| Zona | Dónde | FPS promedio | FPS en el peor cuadro | Memoria (MB) |
+|---|---|---|---|---|
+| Nivel 1 · inicio | Editor | | | |
+| Nivel 1 · Gran Supay | Editor | | | |
+| Nivel 2 · persecución | Editor | | | |
+| Nivel 2 · Ukuku | Editor | | | |
+| Nivel 2 · persecución | Web (Chrome) | | | |
+
+**Optimizaciones aplicadas:**
+- **Reciclador (*object pooling*):** destellos, partículas, rocas y bolas de fuego se reutilizan. El panel F1 muestra cuántos se crearon y cuántas veces se reutilizaron.
+- Los fondos se repiten con solo 3 copias que se recolocan (`CapaParallax`), en vez de cubrir todo el nivel.
+- Las luces 2D son pocas y pequeñas (luz global, jugador, látigo, Inti, fuego y portal).
+- Animator: los parámetros se revisan una sola vez en `Awake` (antes, en cada cuadro).
+
+## Compatibilidad web (marca al probar el .zip en itch.io)
+| Navegador | Carga | Controles | Sonido | Pantalla completa | Guarda el progreso |
+|---|---|---|---|---|---|
+| Chrome | | | | | |
+| Edge | | | | | |
+| Firefox | | | | | |
 
 ## Herramientas de prueba (dentro del juego)
 | Tecla | Función |
@@ -41,6 +77,16 @@ Plataformas 2D con identidad andina ecuatoriana. Durante el **Inti Raymi**, los 
 En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área del látigo, el detector de suelo, la patrulla de los Supay, el rango de los tiradores, la zona de rocas y la altura del jefe.
 
 ## Lista de pruebas (marca ✔ al probar)
+
+### Fase 8: optimización, rendimiento y llegada de los jefes
+- [ ] F1 muestra FPS (y el mínimo), ms por cuadro, memoria y los datos del reciclador
+- [ ] F7 mide 10 segundos y muestra el resultado en pantalla y en la Console
+- [ ] Al jugar un rato, en F1 los "reusos" crecen mucho más que los "creados" (el reciclador funciona)
+- [ ] Destellos, polvo, partículas, rocas y bolas de fuego se ven igual que antes
+- [ ] Gran Supay: al entrar a la arena los muros suben desde el suelo y tiembla la tierra; luego primer plano, rugido y nombre
+- [ ] Ukuku: muros que suben, temblor con hojas, el oso cae con los brazos en alto, impacto con polvo, primer plano de su cara con rugido y nombre, y la cámara se aleja para mostrar la arena
+- [ ] Los mensajes de la entrada no se enciman
+- [ ] Ya no se nota ningún tirón al caer muchas rocas o al disparar el Supay
 
 ### Fase 7: liberar al Ukuku y final del juego
 - [ ] Al terminar la persecución el oso ruge y se adelanta de un salto hacia el claro

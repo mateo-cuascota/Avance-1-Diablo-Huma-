@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -1744,6 +1744,7 @@ public static partial class ConstruirJuego
         var sr = m.GetComponent<SpriteRenderer>();
         sr.color = new Color(0.55f, 0.2f, 0.85f, 0.45f);
         sr.sortingOrder = 9;
+        m.AddComponent<MuroMagico>().prefabDestello = prefabs["Destello"];    // sube desde el suelo al cerrar la arena
         return m;
     }
 
@@ -1857,6 +1858,10 @@ public static partial class ConstruirJuego
         if (!File.Exists(RutaNivel2))      // si todavía no se construyó el Nivel 2, no se incluye
             escenas = escenas.Where(e => e.path != RutaNivel2).ToArray();
         EditorBuildSettings.scenes = escenas;
+
+        // Nombre del juego (aparece en la pestaña del navegador y en el pie de la versión web)
+        PlayerSettings.productName = "Diablo Huma: Guardián de los Andes";
+        PlayerSettings.companyName = "Equipo Diablo Huma";
 
         // Si el Build Profile activo (Web) usa su propia lista de escenas, también se actualiza
         var perfil = UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile();

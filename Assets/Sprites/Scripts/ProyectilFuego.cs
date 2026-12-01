@@ -16,7 +16,22 @@ public class ProyectilFuego : MonoBehaviour, IGolpeable
         // Dinámico sin gravedad: así detecta también el suelo y las plataformas (que no tienen Rigidbody)
         rb.bodyType = RigidbodyType2D.Dynamic;
         rb.gravityScale = 0f;
-        Destroy(gameObject, tiempoVida);
+    }
+
+    // Fase 8: la bola de fuego se reutiliza (Reciclador)
+    void OnEnable()
+    {
+        Invoke(nameof(Apagar), tiempoVida);
+    }
+
+    void OnDisable()
+    {
+        CancelInvoke();
+    }
+
+    void Apagar()
+    {
+        Reciclador.Devolver(gameObject);
     }
 
     public void Lanzar(Vector2 velocidad)
@@ -47,6 +62,6 @@ public class ProyectilFuego : MonoBehaviour, IGolpeable
     void Explotar()
     {
         Destello.Crear(prefabDestello, transform.position, new Color(1f, 0.55f, 0.1f), 8);
-        Destroy(gameObject);
+        Reciclador.Devolver(gameObject);
     }
 }

@@ -338,7 +338,7 @@ public static class PulidoVisual
         main.startColor = new ParticleSystem.MinMaxGradient(a, b);
         main.gravityModifier = gravedad;
         main.maxParticles = cantidad + 10;
-        main.stopAction = ParticleSystemStopAction.Destroy;
+        main.stopAction = ParticleSystemStopAction.Disable;     // Fase 8: se reutiliza (Reciclador)
 
         ParticleSystem.EmissionModule em = ps.emission;
         em.rateOverTime = 0f;

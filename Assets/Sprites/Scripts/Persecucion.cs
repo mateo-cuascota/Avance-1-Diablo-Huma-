@@ -212,7 +212,7 @@ public class Persecucion : MonoBehaviour
             float x = jugador.transform.position.x;
             float y = Camera.main.transform.position.y + Camera.main.orthographicSize + 0.5f;
             for (int i = 0; i < 3; i++)
-                Instantiate(prefabRoca, new Vector3(x + 2.5f + i * 2.6f + Random.Range(-0.5f, 0.5f), y, 0f), Quaternion.identity);
+                Reciclador.Obtener(prefabRoca, new Vector3(x + 2.5f + i * 2.6f + Random.Range(-0.5f, 0.5f), y, 0f), Quaternion.identity);
         }
         yield return new WaitForSeconds(0.45f);
         golpeando = false;

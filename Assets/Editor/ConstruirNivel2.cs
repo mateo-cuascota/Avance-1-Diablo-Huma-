@@ -423,6 +423,7 @@ public static partial class ConstruirJuego
         sr.color = new Color(0.55f, 0.2f, 0.85f, 0.45f);
         sr.sortingOrder = 9;
         go.AddComponent<BoxCollider2D>().size = new Vector2(0.4f, 14f);
+        go.AddComponent<MuroMagico>().prefabDestello = prefabs["Destello"];    // sube desde el suelo al cerrar la arena
         return go;
     }
 

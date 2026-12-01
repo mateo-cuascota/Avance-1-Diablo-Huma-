@@ -30,31 +30,37 @@ public class ZonaJefe : MonoBehaviour
         if (iniciado || jefe == null || !otro.CompareTag("Player")) return;
 
         iniciado = true;
-        foreach (GameObject m in muros) if (m != null) m.SetActive(true);
         StartCoroutine(EntradaDelJefe(otro.GetComponent<MovimientoJugador>()));
     }
 
     IEnumerator EntradaDelJefe(MovimientoJugador jugador)
     {
         GameManager gm = GameManager.Instance;
+        if (jugador != null)
+        {
+            jugador.BloquearControl(duracionEntrada + 1f);
+            jugador.Detener();
+        }
 
-        if (jugador != null) jugador.BloquearControl(duracionEntrada);
+        // 1. La arena se cierra: los muros suben desde el suelo y la tierra tiembla
+        foreach (GameObject m in muros) if (m != null) m.SetActive(true);
         if (camara != null)
         {
             camara.FijarZona(camaraX, camaraY);
-            camara.Enfocar(jefe.transform.position, tamanoAcercamiento);
+            camara.Sacudir(0.15f, 0.8f);
         }
-        if (gm != null)
-        {
-            gm.IniciarJefe(jefe);
-            if (gm.hud != null) gm.hud.MostrarNombreJefe(jefe.nombre, duracionEntrada);
-        }
+        yield return new WaitForSecondsRealtime(1f);
 
-        yield return new WaitForSeconds(0.5f);
+        // 2. Primer plano del jefe: ruge y aparece su nombre
+        if (camara != null) camara.Enfocar(jefe.transform.position, tamanoAcercamiento);
+        if (gm != null && gm.hud != null) gm.hud.MostrarNombreJefe(jefe.nombre, duracionEntrada);
+        yield return new WaitForSecondsRealtime(0.5f);
         jefe.Activar();     // ruge y empieza su ciclo de ataques
 
-        yield return new WaitForSeconds(duracionEntrada - 0.5f);
+        // 3. La cámara vuelve a mostrar toda la arena; recién ahí se recuperan las vidas (sin mensajes encimados)
+        yield return new WaitForSecondsRealtime(duracionEntrada - 0.5f);
         if (camara != null) camara.SoltarEnfoque();
+        if (gm != null) gm.IniciarJefe(jefe);
     }
 
     void Update()

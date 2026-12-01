@@ -83,35 +83,62 @@ public class JefeUkuku : MonoBehaviour, IGolpeable, IJefe
 
     // --- Entrada ---
 
+    // Pequeña cinemática: la arena se cierra, la tierra tiembla, el Ukuku cae de un salto,
+    // la cámara se acerca a su cara mientras ruge y luego se aleja para mostrar toda la arena.
     IEnumerator Entrada()
     {
         empezo = true;
         GameManager gm = GameManager.Instance;
-        jugador.BloquearControl(3f);
+        jugador.BloquearControl(5.2f);
         jugador.Detener();
-        foreach (GameObject m in muros) if (m != null) m.SetActive(true);
-        if (camara != null) camara.Enfocar(centroCamara, tamanoCamara);
 
-        // Cae de un salto desde fuera de la arena
-        oso.gameObject.SetActive(true);
-        Vector3 desde = new Vector3(xDerecha + 8f, ySuelo, 0f), hasta = new Vector3(xDerecha - 1f, ySuelo, 0f);
-        oso.Correr();
-        for (float t = 0f; t < 0.9f; t += Time.unscaledDeltaTime)
+        // 1. Se cierra la arena (los muros suben desde el suelo) y la cámara va al centro
+        foreach (GameObject m in muros) if (m != null) m.SetActive(true);
+        if (camara != null) camara.Enfocar(centroCamara, 5.4f);
+        yield return new WaitForSecondsRealtime(0.7f);
+
+        // 2. La tierra tiembla y caen hojas: algo enorme se acerca
+        if (camara != null) camara.Sacudir(0.12f, 1.1f);
+        for (int i = 0; i < 4; i++)
         {
-            float p = t / 0.9f;
-            oso.transform.position = Vector3.Lerp(desde, hasta, p) + Vector3.up * Mathf.Sin(p * Mathf.PI) * 4f;
+            Destello.Crear(prefabDestello, new Vector3(xDerecha - 1f - i * 2.5f, 6f, 0f), new Color(0.35f, 0.6f, 0.25f), 6);
+            yield return new WaitForSecondsRealtime(0.25f);
+        }
+
+        // 3. Cae de un salto con los brazos en alto (no "corriendo en el aire")
+        oso.gameObject.SetActive(true);
+        Vector3 desde = new Vector3(xDerecha + 9f, ySuelo, 0f), hasta = new Vector3(xDerecha - 1.5f, ySuelo, 0f);
+        oso.Rugir();
+        for (float t = 0f; t < 0.75f; t += Time.unscaledDeltaTime)
+        {
+            float p = t / 0.75f;
+            oso.transform.position = Vector3.Lerp(desde, hasta, p) + Vector3.up * Mathf.Sin(p * Mathf.PI) * 6f;
             yield return null;
         }
         oso.transform.position = hasta;
-        oso.GolpearSuelo();
-        yield return new WaitForSecondsRealtime(0.9f);
-        oso.Rugir();
+        oso.Quieto();
+
+        // 4. Aterrizaje: polvo, sacudida fuerte y un instante congelado
+        for (int i = -1; i <= 1; i++) Destello.Polvo(prefabDestello, hasta + Vector3.right * i * 1.2f, 14);
+        if (camara != null) camara.Sacudir(0.6f, 0.4f);
         if (gm != null)
         {
-            gm.IniciarJefe(this);
-            if (gm.hud != null) gm.hud.MostrarNombreJefe("UKUKU · GUARDIÁN DEL BOSQUE", 2.2f);
+            gm.ReproducirSonido(oso.sonidoImpacto);
+            gm.Impacto(0.1f, 0f);
         }
-        yield return new WaitForSecondsRealtime(1.4f);
+        yield return new WaitForSecondsRealtime(0.6f);
+
+        // 5. Primer plano: la cámara se acerca a su cara, ruge y aparece su nombre
+        if (camara != null) camara.Enfocar((Vector2)hasta + Vector2.up * 3f, 3.6f);
+        yield return new WaitForSecondsRealtime(0.4f);
+        oso.Rugir();
+        if (gm != null && gm.hud != null) gm.hud.MostrarNombreJefe("UKUKU · GUARDIÁN DEL BOSQUE", 2.2f);
+        yield return new WaitForSecondsRealtime(2f);
+
+        // 6. La cámara se aleja para mostrar toda la arena y empieza la pelea
+        if (camara != null) camara.Enfocar(centroCamara, tamanoCamara);
+        if (gm != null) gm.IniciarJefe(this);
+        yield return new WaitForSecondsRealtime(1f);
 
         Activo = true;
         if (gm != null) gm.MostrarMensaje("Está furioso: no le haces daño. ¡Atúrdelo primero!", 3.5f);
@@ -227,7 +254,7 @@ public class JefeUkuku : MonoBehaviour, IGolpeable, IJefe
         for (int i = 0; i < 3; i++)
         {
             float x = Mathf.Clamp(jugador.transform.position.x + Random.Range(-4f, 4f), xIzquierda - 1f, xDerecha + 1f);
-            Instantiate(prefabRoca, new Vector3(x, y, 0f), Quaternion.identity);
+            Reciclador.Obtener(prefabRoca, new Vector3(x, y, 0f), Quaternion.identity);
         }
     }
 

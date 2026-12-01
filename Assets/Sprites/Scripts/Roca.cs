@@ -18,13 +18,29 @@ public class Roca : MonoBehaviour, IGolpeable
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0f;
         visual = transform.childCount > 0 ? transform.GetChild(0) : transform;
+    }
+
+    // Fase 8: la roca se reutiliza (Reciclador), así que se prepara cada vez que se activa
+    void OnEnable()
+    {
+        rb.gravityScale = 0f;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
         caeEn = Time.time + tiempoAviso;
         giro = Random.Range(-300f, 300f);
-        float s = Random.Range(0.8f, 1.3f);
-        transform.localScale = Vector3.one * s;
-        Destroy(gameObject, 10f);
+        transform.localScale = Vector3.one * Random.Range(0.8f, 1.3f);
+        Invoke(nameof(Guardar), 10f);       // por si cae fuera del nivel
+    }
+
+    void OnDisable()
+    {
+        CancelInvoke();
+    }
+
+    void Guardar()
+    {
+        Reciclador.Devolver(gameObject);
     }
 
     void Update()
@@ -64,6 +80,6 @@ public class Roca : MonoBehaviour, IGolpeable
     {
         Destello.Crear(prefabDestello, transform.position, new Color(0.55f, 0.5f, 0.45f), 10);
         if (GameManager.Instance != null) GameManager.Instance.ReproducirSonido(sonidoRomper);
-        Destroy(gameObject);
+        Reciclador.Devolver(gameObject);
     }
 }

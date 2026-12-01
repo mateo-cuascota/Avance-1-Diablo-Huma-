@@ -34,7 +34,7 @@ public class GeneradorRocas : MonoBehaviour
         // Aparece cerca del jugador (un poco adelante) y justo en el borde superior de la cámara
         float xRoca = Mathf.Clamp(x + Random.Range(-2f, 5f), xMin, xMax);
         float yRoca = cam.transform.position.y + cam.orthographicSize - 0.4f;
-        Instantiate(prefabRoca, new Vector3(xRoca, yRoca, 0f), Quaternion.identity);
+        Reciclador.Obtener(prefabRoca, new Vector3(xRoca, yRoca, 0f), Quaternion.identity);
     }
 
     void OnDrawGizmos()

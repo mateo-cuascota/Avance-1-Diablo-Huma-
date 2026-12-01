@@ -246,7 +246,15 @@ public class GameManager : MonoBehaviour
     // Instancia un prefab de partículas (se destruye solo al terminar)
     public static void Particulas(GameObject prefab, Vector3 posicion)
     {
-        if (prefab != null) Instantiate(prefab, new Vector3(posicion.x, posicion.y, 0f), Quaternion.identity);
+        // Fase 8: se reutilizan con el Reciclador; al terminar, el sistema se desactiva solo
+        GameObject go = Reciclador.Obtener(prefab, new Vector3(posicion.x, posicion.y, 0f), Quaternion.identity);
+        if (go == null) return;
+        ParticleSystem ps = go.GetComponent<ParticleSystem>();
+        if (ps == null) return;
+        ParticleSystem.MainModule main = ps.main;
+        main.stopAction = ParticleSystemStopAction.Disable;
+        ps.Clear(true);
+        ps.Play(true);
     }
 
     public void SumarPuntos(int puntos, Vector3 posicion)

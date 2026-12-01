@@ -106,7 +106,7 @@ public class EnemigoSupay : MonoBehaviour, IGolpeable
 
         if (GameManager.Instance != null) GameManager.Instance.ReproducirSonido(sonidoDisparo);
         Vector2 dir = ((Vector2)jugador.position - (Vector2)transform.position).normalized;
-        GameObject f = Instantiate(prefabFuego, (Vector2)transform.position + dir * 0.9f, Quaternion.identity);
+        GameObject f = Reciclador.Obtener(prefabFuego, (Vector2)transform.position + dir * 0.9f, Quaternion.identity);
         ProyectilFuego p = f.GetComponent<ProyectilFuego>();
         if (p != null) p.Lanzar(dir * velocidadFuego);
     }
