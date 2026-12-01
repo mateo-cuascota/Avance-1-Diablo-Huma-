@@ -118,14 +118,17 @@ public static partial class ConstruirJuego
 
         GenerarSprites();
         GenerarIconosMapa();
+        GenerarSpritesGancho();
         GenerarSonidos();
         CrearPrefabs();
+        CrearPrefabsGancho();
         AmpliarNivel1();
         CrearMenu();
         CrearHistoria();
         CrearMapa();
         CrearCreditos();
         CrearOso();
+        CrearPracticaGancho();
         ConfigurarBuild();
 
         EditorSceneManager.OpenScene(RutaMenu, OpenSceneMode.Single);
@@ -1395,6 +1398,9 @@ public static partial class ConstruirJuego
 
         // --- Fase 1: luces 2D, post-procesado, partículas y transición iris (Editor/PulidoVisual.cs) ---
         PulidoVisual.Aplicar(escena, raiz, jugador, gm, meta, sprites["Chispa"]);
+
+        // --- Fase 4: látigo gancho en el jugador (y prefab DiabloHuma para otras escenas) ---
+        PrepararGancho(jugador);
 
         EditorSceneManager.MarkSceneDirty(escena);
         EditorSceneManager.SaveScene(escena);

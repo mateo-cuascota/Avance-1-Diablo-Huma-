@@ -42,6 +42,22 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Fase 4: látigo gancho (escena PracticaGancho)
+- [ ] Cerca de una rama dorada aparece un anillo dorado que late sobre ella
+- [ ] Al saltar, una línea guía tenue une al Diablo Huma con la rama al alcance
+- [ ] En el aire, X engancha el látigo: suena, sale un destello y aparece la cuerda
+- [ ] En el suelo, X sigue dando el latigazo normal
+- [ ] Colgado, ← → impulsan el balanceo y ↑ ↓ acortan o alargan la cuerda
+- [ ] Al soltar X sale impulsado conservando la velocidad; con ESPACIO salta más alto
+- [ ] Se pueden encadenar dos ramas seguidas sin tocar el suelo
+- [ ] La rama seca tiembla, cruje y se rompe a los 1.5 s; el jugador cae y la rama vuelve a crecer
+- [ ] En KILLA la cuerda se ve naranja (látigo de fuego)
+- [ ] El látigo normal no corta las lianas (se sacuden y aparece el aviso); el de fuego las quema
+- [ ] Al caer a un pozo vuelve al último suelo pisado
+- [ ] Al llegar a la bandera aparece "¡Práctica completada!"
+- [ ] En el Nivel 1 el juego funciona igual que antes (no hay ramas)
+- [ ] Al desbloquear el Nivel 2 en el mapa, el aviso menciona la recompensa LÁTIGO GANCHO
+
 ### Fase 3: Ukuku, el oso guardián (escena PruebaOso)
 - [ ] El oso aparece armado por piezas (cabeza, torso, brazos con armadura, piernas) sin huecos entre ellas
 - [ ] 1 Idle: respira, balancea los brazos y mueve la cabeza

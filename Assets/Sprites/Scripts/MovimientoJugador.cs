@@ -48,6 +48,7 @@ public class MovimientoJugador : MonoBehaviour
     private Rigidbody2D rb;
     private Collider2D col;
     private MascaraDual mascara;
+    private LatigoGancho gancho;               // Fase 4: látigo gancho (solo si el jugador lo tiene)
     private bool latigoLargo;
     private float finCinematica;
     private Transform partesVisuales;
@@ -80,6 +81,7 @@ public class MovimientoJugador : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
         mascara = GetComponent<MascaraDual>();
+        gancho = GetComponent<LatigoGancho>();
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;   // evita temblores con la cámara
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
@@ -133,8 +135,12 @@ public class MovimientoJugador : MonoBehaviour
             if (k.spaceKey.wasReleasedThisFrame || k.wKey.wasReleasedThisFrame || k.upArrowKey.wasReleasedThisFrame)
                 soltoSalto = true;
 
-            if (k.xKey.wasPressedThisFrame && Time.time >= proximoLatigo)
-                atacar = true;
+            // X en el aire cerca de una rama: se engancha en vez de dar un latigazo
+            if (k.xKey.wasPressedThisFrame)
+            {
+                if (gancho != null && gancho.IntentarEnganchar()) proximoLatigo = Time.time + enfriamientoLatigo;
+                else if (Time.time >= proximoLatigo) atacar = true;
+            }
         }
 
         if (bloqueoControl > 0f)
@@ -144,6 +150,7 @@ public class MovimientoJugador : MonoBehaviour
         }
 
         if (movimiento != 0f) Mirando = movimiento > 0f;
+        if (gancho != null && gancho.Enganchado && Mathf.Abs(rb.linearVelocity.x) > 0.5f) Mirando = rb.linearVelocity.x > 0f;
         if (partesVisuales != null)
         {
             // Vuelve poco a poco a su forma normal después de estirarse o aplastarse
@@ -186,6 +193,14 @@ public class MovimientoJugador : MonoBehaviour
     void FixedUpdate()
     {
         RevisarSuelo();
+
+        // Colgado del látigo: la física de la cuerda manda; las flechas solo impulsan el balanceo
+        if (gancho != null && gancho.Enganchado)
+        {
+            gancho.Balancear(movimiento);
+            ultimoSalto = -10f;
+            return;
+        }
 
         // Movimiento horizontal con aceleración y frenado
         Vector2 v = rb.linearVelocity;
@@ -350,6 +365,12 @@ public class MovimientoJugador : MonoBehaviour
         if (latigoLargo) return;
         latigoLargo = true;
         tamanoGolpe.x *= 1.5f;
+    }
+
+    // Al soltarse del gancho se puede volver a usar el doble salto
+    public void RecuperarSaltoExtra()
+    {
+        saltosExtraUsados = false;
     }
 
     public void BloquearControl(float segundos)

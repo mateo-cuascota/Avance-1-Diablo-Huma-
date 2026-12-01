@@ -46,11 +46,14 @@ public static partial class ConstruirJuego
     [MenuItem("Diablo Huma/Probar el oso Ukuku (Fase 3)")]
     public static void ProbarOso()
     {
-        if (EditorApplication.isPlaying) EditorApplication.isPlaying = false;
+        // Si el juego está en Play, primero lo detiene y vuelve a ejecutar este botón al salir
+        if (EditorApplication.isPlaying) { DetenerYRepetir(ProbarOso); return; }
+        // Si la escena todavía no existe, construye el juego primero (y luego abre la escena de prueba)
         if (!File.Exists(RutaPruebaOso))
         {
-            EditorUtility.DisplayDialog("Diablo Huma", "Todavía no existe la escena PruebaOso. Primero pulsa 'Diablo Huma > Construir juego completo'.", "OK");
-            return;
+            bool construir = EditorUtility.DisplayDialog("Diablo Huma",
+                "La escena de prueba todavía no existe. ¿Construir el juego ahora? (tarda unos segundos)", "Construir y probar", "Cancelar");
+            if (!construir || !ConstruirTodo() || !File.Exists(RutaPruebaOso)) return;
         }
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene(RutaPruebaOso, OpenSceneMode.Single);

@@ -314,7 +314,7 @@ public class MapaAndes : MonoBehaviour
         ocultar = 0;
         PintarMapa();
         if (nodo.icono != null) StartCoroutine(Saltito(nodo.icono.transform));
-        Aviso("¡Nuevo camino abierto: " + nodo.nombre + "!");
+        Aviso("¡Nuevo camino abierto: " + nodo.nombre + "!   ·   Recompensa: LÁTIGO GANCHO");
         animando = false;
     }
 

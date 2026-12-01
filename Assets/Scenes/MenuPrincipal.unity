@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &317441792
+--- !u!1 &43700396
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,62 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 317441795}
-  - component: {fileID: 317441794}
-  - component: {fileID: 317441793}
+  - component: {fileID: 43700398}
+  - component: {fileID: 43700397}
+  m_Layer: 0
+  m_Name: MenuPrincipal
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &43700397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 43700396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aefc7004c76fd7949aa98de8d88593f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuPrincipal
+  fondo: {fileID: 2800000, guid: 3989637cb483dae489c0573d4cc3a22e, type: 3}
+  diabloHuma: {fileID: 2800000, guid: 0bf1901408197a74b9463e5760d2c0b1, type: 3}
+  supay: {fileID: 2800000, guid: 6bcc81c704d4f6a48bc11e47083825fb, type: 3}
+  inti: {fileID: 2800000, guid: bb638bd5c2204b642a621282c44f1944, type: 3}
+  musica: {fileID: 8300000, guid: 7ce649aea49007c4c823948b12f50dae, type: 3}
+  sonidoSeleccion: {fileID: 8300000, guid: b5d09ea24b88f0c44bf5e35883662d4b, type: 3}
+  escenaHistoria: Historia
+  escenaMapa: Mapa
+  escenaCreditos: Creditos
+--- !u!4 &43700398
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 43700396}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1284774945
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1284774948}
+  - component: {fileID: 1284774947}
+  - component: {fileID: 1284774946}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -137,21 +190,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &317441793
+--- !u!81 &1284774946
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 317441792}
+  m_GameObject: {fileID: 1284774945}
   m_Enabled: 1
---- !u!20 &317441794
+--- !u!20 &1284774947
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 317441792}
+  m_GameObject: {fileID: 1284774945}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -196,69 +249,16 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &317441795
+--- !u!4 &1284774948
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 317441792}
+  m_GameObject: {fileID: 1284774945}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2006510526
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2006510528}
-  - component: {fileID: 2006510527}
-  m_Layer: 0
-  m_Name: MenuPrincipal
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2006510527
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2006510526}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aefc7004c76fd7949aa98de8d88593f2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MenuPrincipal
-  fondo: {fileID: 2800000, guid: 3989637cb483dae489c0573d4cc3a22e, type: 3}
-  diabloHuma: {fileID: 2800000, guid: 0bf1901408197a74b9463e5760d2c0b1, type: 3}
-  supay: {fileID: 2800000, guid: 6bcc81c704d4f6a48bc11e47083825fb, type: 3}
-  inti: {fileID: 2800000, guid: bb638bd5c2204b642a621282c44f1944, type: 3}
-  musica: {fileID: 8300000, guid: 7ce649aea49007c4c823948b12f50dae, type: 3}
-  sonidoSeleccion: {fileID: 8300000, guid: b5d09ea24b88f0c44bf5e35883662d4b, type: 3}
-  escenaHistoria: Historia
-  escenaMapa: Mapa
-  escenaCreditos: Creditos
---- !u!4 &2006510528
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2006510526}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -268,5 +268,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 317441795}
-  - {fileID: 2006510528}
+  - {fileID: 1284774948}
+  - {fileID: 43700398}
