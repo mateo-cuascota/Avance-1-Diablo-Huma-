@@ -2,7 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Pantalla de inicio: título, personaje, brasas doradas y botones Jugar / Controles / Salir.
+// Pantalla de inicio: título, personaje, brasas doradas y botones Jugar / Opciones / Controles / Créditos / Salir.
+// JUGAR lleva a la historia la primera vez y después directo al Mapa de los Andes.
 // Se maneja con mouse o con teclado (↑ ↓ y ENTER).
 public class MenuPrincipal : MonoBehaviour
 {
@@ -17,10 +18,18 @@ public class MenuPrincipal : MonoBehaviour
     public AudioClip sonidoSeleccion;
 
     public string escenaHistoria = "Historia";
+    public string escenaMapa = "Mapa";
+    public string escenaCreditos = "Creditos";
 
-    private readonly string[] opciones = { "JUGAR", "CONTROLES", "SALIR" };
+    private readonly string[] opciones = { "JUGAR", "OPCIONES", "CONTROLES", "CRÉDITOS", "SALIR" };
     private int seleccion;
     private bool mostrandoControles;
+    private bool mostrandoOpciones;
+    private int filaOpcion;
+    private bool confirmarBorrado;
+    private string avisoOpciones = "";
+    private string destino;
+    private AudioSource fuenteMusica;
     private float fadeSalida = -1f;
     private Vector2 ultimoMouse;
     private float mejorTiempo = -1f;
@@ -38,11 +47,11 @@ public class MenuPrincipal : MonoBehaviour
         mejorTiempo = PlayerPrefs.GetFloat(GameManager.ClaveRecord, -1f);
         if (musica != null)
         {
-            AudioSource m = gameObject.AddComponent<AudioSource>();
-            m.clip = musica;
-            m.loop = true;
-            m.volume = 0.4f;
-            m.Play();
+            fuenteMusica = gameObject.AddComponent<AudioSource>();
+            fuenteMusica.clip = musica;
+            fuenteMusica.loop = true;
+            fuenteMusica.volume = 0.4f * Ajustes.VolumenMusica;
+            fuenteMusica.Play();
         }
 
         brasas = new Vector2[40];
@@ -66,12 +75,20 @@ public class MenuPrincipal : MonoBehaviour
         if (fadeSalida >= 0f)
         {
             fadeSalida += Time.deltaTime * 1.5f;
-            if (fadeSalida >= 1f) SceneManager.LoadScene(escenaHistoria);
+            if (fadeSalida >= 1f) SceneManager.LoadScene(destino);
             return;
         }
 
+        if (fuenteMusica != null) fuenteMusica.volume = 0.4f * Ajustes.VolumenMusica;
+
         Keyboard k = Keyboard.current;
         if (k == null) return;
+
+        if (mostrandoOpciones)
+        {
+            TeclasOpciones(k);
+            return;
+        }
 
         if (mostrandoControles)
         {
@@ -93,14 +110,16 @@ public class MenuPrincipal : MonoBehaviour
 
     void Sonar()
     {
-        if (sonidoSeleccion != null) fuente.PlayOneShot(sonidoSeleccion, 0.6f);
+        if (sonidoSeleccion != null) fuente.PlayOneShot(sonidoSeleccion, 0.6f * Ajustes.VolumenEfectos);
     }
 
     void Elegir(int i)
     {
         Sonar();
-        if (i == 0) fadeSalida = 0f;
-        else if (i == 1) mostrandoControles = true;
+        if (i == 0) Ir(Progreso.HistoriaVista ? escenaMapa : escenaHistoria);
+        else if (i == 1) { mostrandoOpciones = true; filaOpcion = 0; confirmarBorrado = false; avisoOpciones = ""; }
+        else if (i == 2) mostrandoControles = true;
+        else if (i == 3) Ir(escenaCreditos);
         else
         {
 #if UNITY_EDITOR
@@ -109,6 +128,15 @@ public class MenuPrincipal : MonoBehaviour
             Application.Quit();
 #endif
         }
+    }
+
+    void Ir(string escena)
+    {
+        // Sin mapa se va directo al Nivel 1; sin créditos no hace nada (nunca se queda trabado)
+        escena = Progreso.EscenaSegura(escena, escena == escenaMapa ? Progreso.Escenas[0] : null);
+        if (escena == null) return;
+        destino = escena;
+        fadeSalida = 0f;
     }
 
     void OnGUI()
@@ -159,23 +187,27 @@ public class MenuPrincipal : MonoBehaviour
         }
         Texto(new Rect(0, h * 0.10f, w * 0.6f, tam * 1.6f), "DIABLO HUMA", tam, new Color(1f, 0.82f, 0.2f));
         Texto(new Rect(0, h * 0.10f + tam * 1.4f, w * 0.6f, tam), "Guardián de los Andes", tam / 2, Color.white);
-        if (mejorTiempo >= 0f)
-            Texto(new Rect(0, h * 0.10f + tam * 2.3f, w * 0.6f, tam * 0.6f), "Mejor tiempo  " + GameManager.Formato(mejorTiempo),
-                  Mathf.Max(14, tam / 3), new Color(1f, 0.82f, 0.2f));
+        string progreso = "Estrellas  " + Progreso.EstrellasTotales + " / " + (Progreso.TotalNiveles * 3);
+        if (mejorTiempo >= 0f) progreso += "     ·     Mejor tiempo  " + GameManager.Formato(mejorTiempo);
+        Texto(new Rect(0, h * 0.10f + tam * 2.3f, w * 0.6f, tam * 0.6f), progreso, Mathf.Max(14, tam / 3), new Color(1f, 0.82f, 0.2f));
 
         if (mostrandoControles)
         {
             PanelControles(w, h, tam);
         }
+        else if (mostrandoOpciones)
+        {
+            PanelOpciones(w, h);
+        }
         else
         {
             // Botones
-            int tb = Mathf.Max(16, tam / 2);
+            int tb = Mathf.Max(15, (int)(tam * 0.45f));
             bool mouseMovido = Event.current.type == EventType.Repaint && Event.current.mousePosition != ultimoMouse;
             if (Event.current.type == EventType.Repaint) ultimoMouse = Event.current.mousePosition;
             for (int i = 0; i < opciones.Length; i++)
             {
-                Rect r = new Rect(w * 0.3f - w * 0.14f, h * 0.45f + i * tb * 2.2f, w * 0.28f, tb * 1.8f);
+                Rect r = new Rect(w * 0.3f - w * 0.14f, h * 0.40f + i * tb * 1.9f, w * 0.28f, tb * 1.6f);
                 bool encima = r.Contains(Event.current.mousePosition);
                 // Si el mouse se movió sobre un botón, ese pasa a estar seleccionado
                 if (encima && mouseMovido && seleccion != i) { seleccion = i; Sonar(); }
@@ -196,6 +228,128 @@ public class MenuPrincipal : MonoBehaviour
         // Transición a negro al empezar
         if (fadeSalida > 0f)
             Rectangulo(new Rect(0, 0, w, h), new Color(0, 0, 0, fadeSalida));
+    }
+
+    // ---------------- Opciones ----------------
+    // Filas: 0 música · 1 efectos · 2 pantalla completa · 3 borrar progreso · 4 volver
+
+    void TeclasOpciones(Keyboard k)
+    {
+        if (k.escapeKey.wasPressedThisFrame) { CerrarOpciones(); return; }
+        if (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame) { filaOpcion = (filaOpcion + 4) % 5; confirmarBorrado = false; Sonar(); }
+        if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) { filaOpcion = (filaOpcion + 1) % 5; confirmarBorrado = false; Sonar(); }
+
+        int dir = 0;
+        if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) dir = -1;
+        if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) dir = 1;
+        if (dir != 0)
+        {
+            if (filaOpcion == 0) Ajustes.VolumenMusica += dir * 0.1f;
+            else if (filaOpcion == 1) Ajustes.VolumenEfectos += dir * 0.1f;
+            else if (filaOpcion == 2) Ajustes.PantallaCompleta = !Ajustes.PantallaCompleta;
+            Sonar();
+        }
+
+        if (k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) ActivarOpcion(filaOpcion);
+    }
+
+    void ActivarOpcion(int fila)
+    {
+        filaOpcion = fila;
+        if (fila == 2) Ajustes.PantallaCompleta = !Ajustes.PantallaCompleta;
+        else if (fila == 3)
+        {
+            if (!confirmarBorrado) { confirmarBorrado = true; avisoOpciones = ""; }
+            else
+            {
+                Progreso.Borrar();
+                mejorTiempo = -1f;
+                confirmarBorrado = false;
+                avisoOpciones = "Progreso borrado";
+            }
+        }
+        else if (fila == 4) { CerrarOpciones(); return; }
+        Sonar();
+    }
+
+    void CerrarOpciones()
+    {
+        Ajustes.Guardar();
+        mostrandoOpciones = false;
+        Sonar();
+    }
+
+    void PanelOpciones(float w, float h)
+    {
+        Color dorado = new Color(1f, 0.82f, 0.2f);
+        int tt = Mathf.Max(14, (int)(h / 30f));
+        float fila = tt * 2.4f;
+
+        Rectangulo(new Rect(0, 0, w, h), new Color(0f, 0f, 0f, 0.6f));
+        float pw = Mathf.Min(w * 0.85f, tt * 34f);
+        float ph = tt * 4f + fila * 5f + tt * 3f;
+        Rect panel = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
+        Rectangulo(panel, new Color(0.06f, 0.03f, 0.08f, 0.95f));
+        Rectangulo(new Rect(panel.x, panel.y, panel.width, 4), dorado);
+        Rectangulo(new Rect(panel.x, panel.yMax - 4, panel.width, 4), dorado);
+        Texto(new Rect(panel.x, panel.y + tt * 0.8f, pw, tt * 1.8f), "OPCIONES", tt + 8, dorado);
+
+        Event e = Event.current;
+        bool clic = e.type == EventType.MouseDown || e.type == EventType.MouseDrag;
+        float margen = tt * 1.4f;
+        float y = panel.y + tt * 3.4f;
+        string[] nombres = { "Música", "Efectos", "Pantalla completa", "Borrar progreso", "Volver" };
+
+        for (int i = 0; i < 5; i++)
+        {
+            Rect r = new Rect(panel.x + margen, y, pw - margen * 2, fila - tt * 0.4f);
+            bool activo = filaOpcion == i;
+            Rectangulo(r, activo ? new Color(0.62f, 0.12f, 0.12f, 0.9f) : new Color(1f, 1f, 1f, 0.06f));
+            Rect etiqueta = new Rect(r.x + tt, r.y, r.width * 0.45f, r.height);
+
+            if (i <= 1)
+            {
+                // Barra de volumen: se ajusta con ← → o haciendo clic / arrastrando sobre ella
+                TextoIzquierda(etiqueta, nombres[i], tt, Color.white);
+                float valor = i == 0 ? Ajustes.VolumenMusica : Ajustes.VolumenEfectos;
+                Rect barra = new Rect(r.x + r.width * 0.45f, r.y + r.height * 0.35f, r.width * 0.4f, r.height * 0.3f);
+                Rectangulo(barra, new Color(0f, 0f, 0f, 0.6f));
+                Rectangulo(new Rect(barra.x, barra.y, barra.width * valor, barra.height), dorado);
+                Texto(new Rect(barra.xMax, r.y, r.width * 0.13f, r.height), Mathf.RoundToInt(valor * 100f) + "%", tt - 2, Color.white);
+                Rect zona = new Rect(barra.x - 6, r.y, barra.width + 12, r.height);
+                if (clic && zona.Contains(e.mousePosition))
+                {
+                    filaOpcion = i;
+                    float v = Mathf.Clamp01((e.mousePosition.x - barra.x) / barra.width);
+                    if (i == 0) Ajustes.VolumenMusica = v; else Ajustes.VolumenEfectos = v;
+                    e.Use();
+                }
+            }
+            else if (i == 2)
+            {
+                TextoIzquierda(etiqueta, nombres[i], tt, Color.white);
+                Texto(new Rect(r.x + r.width * 0.45f, r.y, r.width * 0.5f, r.height),
+                      Ajustes.PantallaCompleta ? "◄  SÍ  ►" : "◄  NO  ►", tt, dorado);
+            }
+            else
+            {
+                string txt = nombres[i];
+                if (i == 3 && confirmarBorrado) txt = "¿Seguro? Pulsa otra vez para borrar";
+                Texto(r, txt, tt, i == 3 ? new Color(1f, 0.55f, 0.5f) : Color.white);
+            }
+
+            if (e.type == EventType.MouseDown && r.Contains(e.mousePosition))
+            {
+                if (i >= 2) ActivarOpcion(i);
+                else filaOpcion = i;
+                e.Use();
+            }
+            y += fila;
+        }
+
+        string pie = avisoOpciones != "" ? avisoOpciones : "↑ ↓ elegir   ·   ← → cambiar   ·   ESC volver";
+        Texto(new Rect(panel.x, panel.yMax - tt * 2.2f, pw, tt * 1.5f), pie, tt - 3,
+              avisoOpciones != "" ? dorado : new Color(1f, 1f, 1f, 0.55f));
     }
 
     // Panel de controles: tabla con la tecla en un recuadro a la izquierda y la acción a la derecha

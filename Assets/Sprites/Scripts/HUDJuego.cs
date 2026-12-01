@@ -160,7 +160,7 @@ public class HUDJuego : MonoBehaviour
             tituloFinal.text = "PAUSA";
             tituloFinal.color = Color.white;
             fraseFinal.text = "El sol espera a su guardián";
-            datoFinal.text = "ESC continuar   ·   R reiniciar   ·   M menú";
+            datoFinal.text = "ESC continuar   ·   R reiniciar   ·   M mapa";
         }
     }
 

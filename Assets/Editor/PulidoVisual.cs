@@ -188,7 +188,7 @@ public static class PulidoVisual
     }
 
     // La luz debe afectar a todas las capas de orden (sorting layers) del proyecto
-    static void CapasDeOrden(Light2D l)
+    public static void CapasDeOrden(Light2D l)
     {
         var so = new SerializedObject(l);
         SerializedProperty capas = so.FindProperty("m_ApplyToSortingLayers");
@@ -440,7 +440,7 @@ public static class PulidoVisual
     // Transición iris
     // =====================================================================
 
-    static void CrearIris(UnityEngine.SceneManagement.Scene escena)
+    public static TransicionIris CrearIris(UnityEngine.SceneManagement.Scene escena)
     {
         foreach (GameObject r in escena.GetRootGameObjects())
             if (r.name == "Transicion_Iris") Object.DestroyImmediate(r);
@@ -471,6 +471,7 @@ public static class PulidoVisual
         var t = go.AddComponent<TransicionIris>();
         t.circulo = rt;
         EditorUtility.SetDirty(t);
+        return t;
     }
 
     static void Borde(RectTransform padre, string nombre, Vector2 ancla, Vector2 pivote, Vector2 tam)

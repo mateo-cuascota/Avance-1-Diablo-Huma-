@@ -14,7 +14,8 @@ public class GameManager : MonoBehaviour
     public int vidasMaximas = 6;
     public float tiempoInvulnerable = 2f;
     public string nombreNivel = "NIVEL 1 · Las cumbres del Inti";
-    public string escenaMenu = "MenuPrincipal";
+    public string escenaMenu = "MenuPrincipal";    // el constructor la cambia a "Mapa"
+    public int numeroNivel = 1;                     // para guardar el progreso en el mapa
 
     [Header("Sonidos (opcional)")]
     public AudioClip sonidoMoneda;
@@ -107,7 +108,7 @@ public class GameManager : MonoBehaviour
             fuenteMusica = gameObject.AddComponent<AudioSource>();
             fuenteMusica.clip = musicaFondo;
             fuenteMusica.loop = true;
-            fuenteMusica.volume = 0.35f;
+            fuenteMusica.volume = 0.35f * Ajustes.VolumenMusica;
             fuenteMusica.Play();
         }
     }
@@ -120,6 +121,7 @@ public class GameManager : MonoBehaviour
         reaparicion = jugador != null ? jugador.GetComponent<ReaparicionJugador>() : null;
         camara = FindAnyObjectByType<CamaraSeguir>();
         hayJefe = FindAnyObjectByType<JefeSupay>() != null;
+        Progreso.UltimoNivel = numeroNivel;
     }
 
     void Update()
@@ -170,7 +172,8 @@ public class GameManager : MonoBehaviour
 
     public void IrAlMenu()
     {
-        CambiarEscena(() => SceneManager.LoadScene(escenaMenu));
+        string destino = Progreso.EscenaSegura(escenaMenu, "MenuPrincipal");
+        CambiarEscena(() => SceneManager.LoadScene(destino));
     }
 
     // Si hay transición iris, primero se cierra sobre el Diablo Huma y luego cambia la escena
@@ -189,7 +192,7 @@ public class GameManager : MonoBehaviour
     public void ReproducirSonido(AudioClip clip)
     {
         if (clip != null && fuenteEfectos != null)
-            fuenteEfectos.PlayOneShot(clip);
+            fuenteEfectos.PlayOneShot(clip, Ajustes.VolumenEfectos);
     }
 
     public void GanarVida()
@@ -202,7 +205,7 @@ public class GameManager : MonoBehaviour
     {
         if (fuenteMusica == null || (jefe != null && jefe.Activo && !jefe.Muerto)) return;
         fuenteMusica.pitch = Mathf.Lerp(0.85f, 1f, t);
-        fuenteMusica.volume = Mathf.Lerp(0.18f, 0.35f, t);
+        fuenteMusica.volume = Mathf.Lerp(0.18f, 0.35f, t) * Ajustes.VolumenMusica;
     }
 
     public void RecogerMoneda(Vector3 posicion)
@@ -374,7 +377,7 @@ public class GameManager : MonoBehaviour
         if (fuenteMusica != null)
         {
             fuenteMusica.pitch = 1.05f;
-            fuenteMusica.volume = 0.55f;
+            fuenteMusica.volume = 0.55f * Ajustes.VolumenMusica;
         }
         CelebracionVictoria fiesta = GetComponent<CelebracionVictoria>();
         if (fiesta != null) fiesta.Iniciar(jugador);
@@ -394,14 +397,20 @@ public class GameManager : MonoBehaviour
         estrellaVidas = vidas >= vidasEstrella;
         estrellaTiempo = tiempoJuego <= tiempoEstrella;
 
-        mejorTiempo = PlayerPrefs.GetFloat(ClaveRecord, -1f);
+        string clave = Progreso.ClaveTiempo(numeroNivel);
+        mejorTiempo = PlayerPrefs.GetFloat(clave, -1f);
         if (!partidaDePrueba && (mejorTiempo < 0f || tiempoJuego < mejorTiempo))
         {
             nuevoRecord = true;
             mejorTiempo = tiempoJuego;
-            PlayerPrefs.SetFloat(ClaveRecord, mejorTiempo);
+            PlayerPrefs.SetFloat(clave, mejorTiempo);
             PlayerPrefs.Save();
         }
+
+        // Progreso para el mapa: nivel completado, estrellas y desbloqueo del siguiente.
+        // Con las teclas de prueba el nivel cuenta como completado, pero solo con 1 estrella.
+        int estrellas = 1 + (estrellaVidas ? 1 : 0) + (estrellaTiempo ? 1 : 0);
+        Progreso.GuardarNivel(numeroNivel, partidaDePrueba ? 1 : estrellas);
     }
 
     public void MostrarMensaje(string texto, float duracion = 2.5f)

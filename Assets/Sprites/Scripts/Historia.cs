@@ -41,7 +41,7 @@ public class Historia : MonoBehaviour
             AudioSource m = gameObject.AddComponent<AudioSource>();
             m.clip = musica;
             m.loop = true;
-            m.volume = 0.3f;
+            m.volume = 0.3f * Ajustes.VolumenMusica;
             m.Play();
         }
     }
@@ -54,7 +54,7 @@ public class Historia : MonoBehaviour
             fade += Time.deltaTime * 2f;
             if (fade >= 1f)
             {
-                if (saliendo) { SceneManager.LoadScene(escenaJuego); return; }
+                if (saliendo) { Progreso.HistoriaVista = true; SceneManager.LoadScene(Progreso.EscenaSegura(escenaJuego, Progreso.Escenas[0])); return; }
                 actual = siguiente;
                 siguiente = -1;
                 letras = 0f;
@@ -70,7 +70,7 @@ public class Historia : MonoBehaviour
         int antes = (int)letras;
         letras = Mathf.Min(texto.Length, letras + letrasPorSegundo * Time.deltaTime);
         if ((int)letras != antes && sonidoLetra != null && (int)letras % 3 == 0)
-            fuente.PlayOneShot(sonidoLetra, 0.15f);
+            fuente.PlayOneShot(sonidoLetra, 0.15f * Ajustes.VolumenEfectos);
 
         Keyboard k = Keyboard.current;
         bool avanzar = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;

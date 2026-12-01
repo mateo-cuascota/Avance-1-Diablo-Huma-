@@ -18,8 +18,11 @@ using UnityEngine.UI;
 // 3. Amplía el Nivel 1: más suelo y plataformas, monedas, enemigos, rocas, puntos de control y meta al final.
 // 4. Crea las escenas MenuPrincipal e Historia y las pone en el Build en orden.
 // Se puede ejecutar varias veces: borra lo que generó antes y lo vuelve a crear.
-public static class ConstruirJuego
+[InitializeOnLoad]      // así se anota el momento en que Unity cargó el código (ver CodigoSinCompilar)
+public static partial class ConstruirJuego
 {
+    static ConstruirJuego() { }
+
     const string CarpetaGen = "Assets/Sprites/Generados";
     const string CarpetaAnim = "Assets/Sprites/Generados/Animaciones";
     const string CarpetaPrefabs = "Assets/Prefabs";
@@ -96,6 +99,15 @@ public static class ConstruirJuego
             EditorUtility.DisplayDialog("Diablo Huma", "Unity todavía está compilando. Espera a que termine y vuelve a pulsar.", "OK");
             return false;
         }
+        if (CodigoSinCompilar())
+        {
+            AssetDatabase.Refresh();       // pide a Unity que compile los scripts nuevos
+            bool igual = EditorUtility.DisplayDialog("Diablo Huma",
+                "Hay scripts nuevos que Unity todavía no compiló, así que se ejecutaría la versión anterior de esta herramienta.\n\n" +
+                "Espera a que termine de compilar (la ruedita de abajo a la derecha) y vuelve a pulsar.",
+                "Esperar", "Construir igual");
+            if (igual) return false;
+        }
 
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return false;
@@ -105,16 +117,30 @@ public static class ConstruirJuego
         CrearCarpeta("Assets", "Prefabs");
 
         GenerarSprites();
+        GenerarIconosMapa();
         GenerarSonidos();
         CrearPrefabs();
         AmpliarNivel1();
         CrearMenu();
         CrearHistoria();
+        CrearMapa();
+        CrearCreditos();
         ConfigurarBuild();
 
         EditorSceneManager.OpenScene(RutaMenu, OpenSceneMode.Single);
         Debug.Log("Avance P1 construido: menú, historia, enemigos Supay, rocas, fuego, power-ups, puntos de control y nivel ampliado. Dale Play desde MenuPrincipal.");
         return true;
+    }
+
+    // Momento en que Unity cargó el código actual (se reinicia cada vez que recompila)
+    static readonly System.DateTime codigoCargado = System.DateTime.UtcNow;
+
+    // ¿Algún script se modificó después de la última compilación? (pasa si Unity no refrescó los archivos)
+    static bool CodigoSinCompilar()
+    {
+        foreach (string f in Directory.GetFiles("Assets", "*.cs", SearchOption.AllDirectories))
+            if (File.GetLastWriteTimeUtc(f) > codigoCargado) return true;
+        return false;
     }
 
     static void CrearCarpeta(string padre, string nombre)
@@ -1340,6 +1366,8 @@ public static class ConstruirJuego
         gm.vidasIniciales = 5;          // más vidas para poder vencer al Gran Supay
         gm.vidasMaximas = 6;
         gm.tiempoInvulnerable = 2f;
+        gm.escenaMenu = "Mapa";         // pausa, victoria y Game Over vuelven al mapa
+        gm.numeroNivel = 1;
         if (gm.GetComponent<DepuracionJuego>() == null) gm.gameObject.AddComponent<DepuracionJuego>();
 
         // --- Máscara de dos caras en el jugador ---
@@ -1579,7 +1607,7 @@ public static class ConstruirJuego
         hud.datoFinal = TextoUI(final, "Dato", centro, new Vector2(0, 30), new Vector2(1600, 60), 34, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleCenter);
         hud.botonContinuar = BotonUI(final, "Boton_Continuar", new Vector2(-360, -120), "Continuar", gm.Continuar).gameObject;
         BotonUI(final, "Boton_Reintentar", new Vector2(0, -120), "Reintentar", gm.Reiniciar);
-        BotonUI(final, "Boton_Menu", new Vector2(360, -120), "Menú", gm.IrAlMenu);
+        BotonUI(final, "Boton_Menu", new Vector2(360, -120), "Mapa", gm.IrAlMenu);
         final.gameObject.SetActive(false);
 
         // EventSystem para que los botones respondan al mouse
@@ -1767,6 +1795,7 @@ public static class ConstruirJuego
         var h = go.AddComponent<Historia>();
         h.fondo = Tex("Assets/Environment/Fondo1.jpg");
         h.musica = Audio("musica_andina");
+        h.escenaJuego = "Mapa";      // al terminar la historia se va al Mapa de los Andes
 
         Texture2D inti = Tex("Assets/Sprites/Reto/Moneda_Inti.png");
         Texture2D supay = sprites["Supay_0"].texture;
@@ -1797,12 +1826,24 @@ public static class ConstruirJuego
 
     static void ConfigurarBuild()
     {
-        EditorBuildSettings.scenes = new[]
+        var escenas = new[]
         {
             new EditorBuildSettingsScene(RutaMenu, true),
             new EditorBuildSettingsScene(RutaHistoria, true),
+            new EditorBuildSettingsScene(RutaMapa, true),
             new EditorBuildSettingsScene(RutaNivel, true),
+            new EditorBuildSettingsScene(RutaCreditos, true),
         };
+        EditorBuildSettings.scenes = escenas;
+
+        // Si el Build Profile activo (Web) usa su propia lista de escenas, también se actualiza
+        var perfil = UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile();
+        if (perfil != null && perfil.overrideGlobalScenes)
+        {
+            perfil.scenes = escenas;
+            EditorUtility.SetDirty(perfil);
+        }
+        AssetDatabase.SaveAssets();
     }
 }
 #endif

@@ -42,6 +42,22 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Fase 2: juego completo (mapa, guardado, opciones, créditos)
+- [ ] El menú tiene JUGAR, OPCIONES, CONTROLES, CRÉDITOS y SALIR, y muestra las estrellas ganadas
+- [ ] La primera vez, JUGAR muestra la historia y al terminarla abre el Mapa de los Andes; después va directo al mapa
+- [ ] En el mapa, ← → mueve al Diablo Huma por el sendero y ENTER (o clic dos veces) entra al nivel
+- [ ] El panel muestra nombre, descripción, estado, estrellas y mejor tiempo del nivel elegido
+- [ ] El Nivel 2 aparece con candado; al intentar ir, el candado tiembla y aparece el aviso
+- [ ] Al ganar el Nivel 1 y volver al mapa, el sendero se enciende punto por punto y el candado se rompe
+- [ ] Con el Nivel 2 desbloqueado, ENTER muestra "¡Próximamente!"
+- [ ] H en el mapa vuelve a mostrar la historia; ESC vuelve al menú
+- [ ] Pausa, victoria y Game Over tienen el botón "Mapa", y M vuelve al mapa
+- [ ] Las estrellas y el mejor tiempo se conservan al cerrar y volver a abrir el juego
+- [ ] OPCIONES: las barras de música y efectos cambian el volumen al momento (teclado y mouse)
+- [ ] OPCIONES: pantalla completa se activa y desactiva
+- [ ] OPCIONES: "Borrar progreso" pide confirmación y luego borra estrellas, tiempos y desbloqueos
+- [ ] CRÉDITOS: el texto sube solo, ESPACIO lo acelera y ESC vuelve al menú
+
 ### Fase 1: salto visual (luces, post-procesado, partículas)
 - [ ] El nivel empieza con un círculo negro que se abre desde el Diablo Huma
 - [ ] Al reiniciar (R) o ir al menú (M) el círculo se cierra sobre el Diablo Huma antes de cambiar de escena

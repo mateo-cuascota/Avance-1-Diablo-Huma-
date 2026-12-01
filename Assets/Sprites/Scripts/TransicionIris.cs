@@ -12,6 +12,7 @@ public class TransicionIris : MonoBehaviour
     public RectTransform circulo;       // imagen negra con el agujero redondo; los bordes son sus hijos
     public float duracion = 0.65f;
     public bool abrirAlEmpezar = true;
+    public Transform foco;              // opcional: centro del círculo (si no, el Diablo Huma del nivel)
 
     public bool Cerrando { get; private set; }
 
@@ -62,7 +63,9 @@ public class TransicionIris : MonoBehaviour
         Vector2 centro = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         GameManager gm = GameManager.Instance;
         Camera cam = Camera.main;
-        if (gm != null && gm.Jugador != null && cam != null)
+        if (foco != null && cam != null)
+            centro = cam.WorldToScreenPoint(foco.position);
+        else if (gm != null && gm.Jugador != null && cam != null)
             centro = cam.WorldToScreenPoint(gm.Jugador.transform.position + Vector3.up);
 
         // Radio necesario para destapar hasta la esquina más lejana
