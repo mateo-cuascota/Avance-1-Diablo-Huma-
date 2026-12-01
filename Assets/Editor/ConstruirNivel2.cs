@@ -14,7 +14,8 @@ public static partial class ConstruirJuego
 {
     const string CarpetaBosque = "Assets/Sprites/Bosque";
     const string RutaNivel2 = "Assets/Scenes/Nivel 2.unity";
-    const float FinBosque = 108f;           // x del portal
+    const float FinBosque = 108f;           // fin del bosque (antes estaba aquí el portal)
+    const float FinNivel2 = 206f;           // x del portal, después de la persecución
 
     // Datos del Nivel 1 que se copian al Nivel 2 (sonidos, música y ajustes del GameManager)
     static string jsonGameManager;
@@ -63,6 +64,7 @@ public static partial class ConstruirJuego
         SpriteBosque("Musgo", 128f, Centro);
         SpriteBosque("Musgo_Gris", 128f, Centro);
         SpriteBosque("Tronco", 64f, Centro);
+        SpriteBosque("Arbol_Caido", 64f, new Vector2(0.5f, 0.005f));
     }
 
     static void CrearPrefabsBosque()
@@ -84,6 +86,23 @@ public static partial class ConstruirJuego
         tc.sonidoCrujido = sonidos["aterrizar"];
         tc.prefabDestello = prefabs["Destello"];
         GuardarPrefab(tronco);
+
+        // Árbol que el Ukuku derriba durante la persecución
+        var arbol = new GameObject("ArbolCaido");
+        var col = arbol.AddComponent<BoxCollider2D>();
+        col.size = new Vector2(0.62f, 4.4f);
+        col.offset = new Vector2(0f, 2.3f);
+        var img = new GameObject("Imagen");
+        img.transform.SetParent(arbol.transform, false);
+        var srA = img.AddComponent<SpriteRenderer>();
+        srA.sprite = sprites["Arbol_Caido"];
+        srA.sortingOrder = -2;
+        var aq = arbol.AddComponent<ArbolQueCae>();
+        aq.tronco = col;
+        aq.sonidoCrujido = sonidos["roca"];
+        aq.sonidoImpacto = sonidos["impacto_suelo"];
+        aq.prefabDestello = prefabs["Destello"];
+        GuardarPrefab(arbol);
     }
 
     // =====================================================================
@@ -131,7 +150,11 @@ public static partial class ConstruirJuego
         SueloBosque(tSuelos, "Suelo_C", 49f, 66f, -2.5f, 6f);
         SueloBosque(tSuelos, "Repisa_Secreta", 52f, 60.5f, 2.2f, 0.7f);       // camino secreto en lo alto
         SueloBosque(tSuelos, "Suelo_D", 82f, 88f, -2.5f, 6f);
-        SueloBosque(tSuelos, "Suelo_Final", 96f, 116f, -2.5f, 6f);
+        SueloBosque(tSuelos, "Suelo_Final", 96f, 132f, -2.5f, 6f);
+        // Tramo de la persecución (Fase 6): pozos con puente de madera, con rama y uno corto
+        SueloBosque(tSuelos, "Suelo_P1", 140f, 156f, -2.5f, 6f);
+        SueloBosque(tSuelos, "Suelo_P2", 166f, 186f, -2.5f, 6f);
+        SueloBosque(tSuelos, "Suelo_P3", 191f, FinNivel2 + 10f, -2.5f, 6f);
 
         // --- Ramas para el látigo gancho ---
         RamaEn(tRamas, "RamaGancho", 26f, 3.2f);        // tutorial
@@ -187,6 +210,9 @@ public static partial class ConstruirJuego
         Aviso(tObjetos, "Aviso_Secreto", 48.5f, "Algo brilla arriba, tras las lianas... Usa la rama y quémalas con KILLA (C)");
         Aviso(tObjetos, "Aviso_RamaSeca", 87f, "Las ramas secas se rompen: ¡suéltate a tiempo!");
 
+        // --- Fase 6: persecución del Ukuku ---
+        CrearPersecucion(raiz, tObjetos, tRamas);
+
         // --- Jugador y punto de inicio ---
         var inicio = new GameObject("PuntoInicio");
         inicio.transform.position = new Vector3(0f, -0.9f, 0f);
@@ -200,7 +226,7 @@ public static partial class ConstruirJuego
         seguir.jugador = jugador.transform;
         seguir.usarLimites = true;
         seguir.minX = 0f;
-        seguir.maxX = FinBosque - 6.5f;
+        seguir.maxX = FinNivel2 - 6.5f;
         seguir.minY = -0.5f;
         seguir.maxY = 3f;
         camGO.transform.position = new Vector3(0f, 0f, -10f);
@@ -211,7 +237,7 @@ public static partial class ConstruirJuego
         meta.AddComponent<BoxCollider2D>().isTrigger = true;
         meta.AddComponent<MetaNivel>();
         ConfigurarPortal(meta);
-        meta.transform.position = new Vector3(FinBosque, -2.5f, 0f);
+        meta.transform.position = new Vector3(FinNivel2, -2.5f, 0f);
 
         // --- GameManager: mismos sonidos y ajustes que el Nivel 1 ---
         var gmGO = new GameObject("GameManager");
@@ -223,7 +249,7 @@ public static partial class ConstruirJuego
         gm.escenaMenu = "Mapa";
         gm.hud = null;
         var dep = gmGO.AddComponent<DepuracionJuego>();
-        dep.xArenaJefe = FinBosque - 6f;
+        dep.xArenaJefe = 110f;      // F4: justo antes de la persecución
         var fiesta = gmGO.AddComponent<CelebracionVictoria>();
         fiesta.spriteConfeti = sprites["Confeti"];
 
@@ -258,7 +284,7 @@ public static partial class ConstruirJuego
         controlesHUD = "← → moverse   ·   ESPACIO saltar   ·   X latigazo  (en el aire: gancho)   ·   C máscara   ·   ESC pausa";
         gm.hud = CrearHUD(escena, gm);
         gm.hud.xInicioRecorrido = 0f;
-        gm.hud.xFinRecorrido = FinBosque;
+        gm.hud.xFinRecorrido = FinNivel2;
         subtituloHUD = "Recupera todos los Inti, vence al Gran Supay y llega a la meta";
         controlesHUD = "A/D o ← → moverse   ·   ESPACIO saltar   ·   X latigazo   ·   C máscara   ·   ESC pausa";
 
@@ -268,6 +294,37 @@ public static partial class ConstruirJuego
         EditorUtility.SetDirty(gm);
         EditorSceneManager.MarkSceneDirty(escena);
         EditorSceneManager.SaveScene(escena, RutaNivel2);
+    }
+
+    static void CrearPersecucion(Transform raiz, Transform tObjetos, Transform tRamas)
+    {
+        Instanciar("PuntoControl", tObjetos, 111f, -2.5f);
+        Aviso(tObjetos, "Aviso_Persecucion", 106f, "El suelo tiembla... algo enorme se acerca por detrás");
+
+        // Puente de madera sobre el primer pozo (el oso lo derriba al pasar) y una rama de respaldo
+        var puentes = new TroncoCaedizo[3];
+        for (int i = 0; i < 3; i++)
+            puentes[i] = InstanciarEn("TroncoCaedizo", tObjetos, 133.5f + i * 2.6f, -2.82f).GetComponent<TroncoCaedizo>();
+        var ramas = new[]
+        {
+            InstanciarEn("RamaGancho", tRamas, 136f, 3.4f).GetComponent<PuntoGancho>(),
+            InstanciarEn("RamaGancho", tRamas, 161f, 3.4f).GetComponent<PuntoGancho>(),
+        };
+        Instanciar("PowerUp_Choclo", tObjetos, 150f, -1.2f);
+
+        // El oso espera escondido; la persecución lo activa
+        GameObject oso = InstanciarEn("OsoUkuku", raiz, 100f, -2.5f);
+
+        var p = new GameObject("Persecucion").AddComponent<Persecucion>();
+        p.transform.SetParent(raiz, false);
+        p.oso = oso.GetComponent<OsoUkuku>();
+        p.xInicio = 114f;
+        p.xFin = 198f;
+        p.pozos = new[] { V(132f, 140f), V(156f, 166f), V(186f, 191f) };
+        p.prefabArbol = prefabs["ArbolCaido"];
+        p.prefabRoca = prefabs["Roca"];
+        p.puentes = puentes;
+        p.ramas = ramas;
     }
 
     static void RamaEn(Transform padre, string prefab, float x, float y)

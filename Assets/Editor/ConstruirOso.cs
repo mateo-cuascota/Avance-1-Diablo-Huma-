@@ -82,6 +82,8 @@ public static partial class ConstruirJuego
         // ---------- Armado por piezas ----------
         var oso = new GameObject("OsoUkuku");
         oso.transform.localScale = Vector3.one * 0.85f;
+        // Todas las piezas se ordenan juntas, detrás del Diablo Huma y delante del fondo
+        oso.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = -1;
         var rb = oso.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
         var col = oso.AddComponent<BoxCollider2D>();

@@ -47,6 +47,12 @@ public class PuntoGancho : MonoBehaviour
         if (enganchado == quien) enganchado = null;
     }
 
+    // Lo usa la persecución: el Ukuku golpea la rama al pasar y la rompe
+    public void Quebrar()
+    {
+        if (Disponible) StartCoroutine(Romper());
+    }
+
     IEnumerator Crujir()
     {
         Sonar(sonidoCrujido);

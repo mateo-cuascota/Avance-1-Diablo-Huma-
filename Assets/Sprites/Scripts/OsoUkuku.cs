@@ -155,8 +155,12 @@ public class OsoUkuku : MonoBehaviour
 
     public void EventoPaso()
     {
-        Sonar(sonidoPaso, 0.5f);
-        Sacudir(0.12f, 0.12f);
+        // Cuanto más cerca está del Diablo Huma, más fuerte se sienten sus pisadas
+        float cerca = 1f;
+        if (GameManager.Instance != null && GameManager.Instance.Jugador != null)
+            cerca = 1f - Mathf.Clamp01(Mathf.Abs(GameManager.Instance.Jugador.transform.position.x - transform.position.x) / 14f);
+        Sonar(sonidoPaso, 0.25f + 0.35f * cerca);
+        Sacudir(0.04f + 0.14f * cerca, 0.12f);
     }
 
     void Sacudir(float fuerza, float duracion)

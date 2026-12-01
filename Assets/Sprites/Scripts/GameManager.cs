@@ -201,9 +201,17 @@ public class GameManager : MonoBehaviour
     }
 
     // La música empieza lenta y bajita, y se recupera con cada Inti
+    // Persecución del Ukuku: la música se acelera mientras dura
+    private bool musicaRapida;
+    public void MusicaPersecucion(bool activa)
+    {
+        musicaRapida = activa;
+        if (fuenteMusica != null) fuenteMusica.pitch = activa ? 1.25f : 1f;
+    }
+
     public void ProgresoMusica(float t)
     {
-        if (fuenteMusica == null || (jefe != null && jefe.Activo && !jefe.Muerto)) return;
+        if (fuenteMusica == null || musicaRapida || (jefe != null && jefe.Activo && !jefe.Muerto)) return;
         fuenteMusica.pitch = Mathf.Lerp(0.85f, 1f, t);
         fuenteMusica.volume = Mathf.Lerp(0.18f, 0.35f, t) * Ajustes.VolumenMusica;
     }

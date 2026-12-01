@@ -37,6 +37,12 @@ public class TroncoCaedizo : MonoBehaviour
         StartCoroutine(Caer());
     }
 
+    // Lo usa la persecución: el Ukuku pasa por encima y el puente se viene abajo
+    public void Derribar()
+    {
+        if (!cayendo) StartCoroutine(Caer());
+    }
+
     IEnumerator Caer()
     {
         cayendo = true;

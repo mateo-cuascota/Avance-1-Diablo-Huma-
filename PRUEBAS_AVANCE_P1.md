@@ -42,6 +42,21 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Fase 6: persecución del Ukuku (Nivel 2, después del bosque)
+- [ ] Antes de la persecución aparece el aviso "El suelo tiembla..." y hay una bandera
+- [ ] Al pasar la zona: el jugador se detiene, la cámara se acerca, el Ukuku llega corriendo, ruge y aparece su nombre en grande
+- [ ] Empieza la persecución: "¡CORRE!", la música se acelera y la pantalla tiembla en cada pisada (más fuerte cuanto más cerca)
+- [ ] El oso no se aleja ni se pega demasiado: acelera si el jugador se adelanta mucho y afloja si está muy cerca
+- [ ] Caen árboles delante del jugador: tiemblan, caen hacia él (si lo tocan, golpean) y quedan como tronco para saltar
+- [ ] El oso golpea el suelo y caen rocas delante del jugador
+- [ ] El puente de madera se derrumba cuando llega el oso (y hay una rama de respaldo)
+- [ ] El oso rompe la rama del segundo pozo al pasar por debajo
+- [ ] El oso salta los pozos y aplasta los árboles caídos
+- [ ] Si el oso alcanza al jugador: pierde una vida, sale empujado hacia adelante y el oso tropieza un momento
+- [ ] Al caer a un pozo, el jugador vuelve a la bandera y el oso reaparece detrás de él
+- [ ] Al final de la persecución el oso se detiene y ruge: "¡Escapaste!"; la música vuelve a la normalidad
+- [ ] El portal ahora está al final de la persecución; F4 en el Nivel 2 lleva justo antes de la persecución
+
 ### Fase 5: Nivel 2, el Bosque Marchito
 - [ ] Con el Nivel 1 ganado, en el mapa el Nivel 2 ya no dice "Próximamente" y ENTER lo abre
 - [ ] Aparece el cartel "NIVEL 2 · El Bosque de Ukuku" y el bosque se ve gris y seco
