@@ -15,7 +15,7 @@ public static partial class ConstruirJuego
     const string CarpetaBosque = "Assets/Sprites/Bosque";
     const string RutaNivel2 = "Assets/Scenes/Nivel 2.unity";
     const float FinBosque = 108f;           // fin del bosque (antes estaba aquí el portal)
-    const float FinNivel2 = 206f;           // x del portal, después de la persecución
+    const float FinNivel2 = 234f;           // x del portal, después de la persecución y la arena del Ukuku
 
     // Datos del Nivel 1 que se copian al Nivel 2 (sonidos, música y ajustes del GameManager)
     static string jsonGameManager;
@@ -213,6 +213,9 @@ public static partial class ConstruirJuego
         // --- Fase 6: persecución del Ukuku ---
         CrearPersecucion(raiz, tObjetos, tRamas);
 
+        // --- Fase 7: arena del Ukuku ---
+        CrearArenaUkuku(raiz, tObjetos, tRamas);
+
         // --- Jugador y punto de inicio ---
         var inicio = new GameObject("PuntoInicio");
         inicio.transform.position = new Vector3(0f, -0.9f, 0f);
@@ -249,7 +252,7 @@ public static partial class ConstruirJuego
         gm.escenaMenu = "Mapa";
         gm.hud = null;
         var dep = gmGO.AddComponent<DepuracionJuego>();
-        dep.xArenaJefe = 110f;      // F4: justo antes de la persecución
+        dep.xArenaJefe = 203f;      // F4: justo antes de la arena del Ukuku (F2 recorre las banderas, incluida la de la persecución)
         var fiesta = gmGO.AddComponent<CelebracionVictoria>();
         fiesta.spriteConfeti = sprites["Confeti"];
 
@@ -325,6 +328,102 @@ public static partial class ConstruirJuego
         p.prefabRoca = prefabs["Roca"];
         p.puentes = puentes;
         p.ramas = ramas;
+    }
+
+    static void CrearArenaUkuku(Transform raiz, Transform tObjetos, Transform tRamas)
+    {
+        Transform arena = Hijo(raiz, "Arena_Ukuku");
+        Instanciar("PuntoControl", tObjetos, 202f, -2.5f);
+        Aviso(tObjetos, "Aviso_Claro", 200f, "Un claro en el bosque... el Ukuku te espera");
+
+        // Árboles grandes en los bordes (contra ellos se estrella al embestir) y muros mágicos
+        foreach (float x in new[] { 207.3f, 226.7f })
+        {
+            var arbol = new GameObject("Arbol_Borde");
+            arbol.transform.SetParent(arena, false);
+            arbol.transform.position = new Vector3(x, -2.5f, 0f);
+            arbol.transform.localScale = Vector3.one * 1.15f;
+            var sr = arbol.AddComponent<SpriteRenderer>();
+            sr.sprite = sprites["Arbol_Caido"];
+            sr.sortingOrder = -3;
+        }
+        GameObject muroIzq = MuroMagico(arena, "Muro_Izq", 206.4f);
+        GameObject muroDer = MuroMagico(arena, "Muro_Der", 227.6f);
+
+        // Ramas para esquivar la embestida
+        InstanciarEn("RamaGancho", tRamas, 211.5f, 4.4f);
+        InstanciarEn("RamaGancho", tRamas, 222.5f, 4.4f);
+
+        // El Ukuku del combate (espera fuera de la arena) y el controlador
+        GameObject oso = InstanciarEn("OsoUkuku", arena, 232f, -2.5f);
+        var jefe = new GameObject("Jefe_Ukuku").AddComponent<JefeUkuku>();
+        jefe.transform.SetParent(arena, false);
+        oso.AddComponent<GolpeAlJefe>().jefe = jefe;
+        jefe.oso = oso.GetComponent<OsoUkuku>();
+        jefe.muros = new[] { muroIzq, muroDer };
+        jefe.xEntrada = 208f;
+        jefe.xIzquierda = 209f;
+        jefe.xDerecha = 225f;
+        jefe.centroCamara = new Vector2(217f, 1.6f);
+        jefe.prefabRoca = prefabs["Roca"];
+        jefe.prefabDestello = prefabs["Destello"];
+        jefe.sonidoGolpeado = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/golpe.wav");
+        jefe.sonidoBloqueo = sonidos["aterrizar"];
+
+        // Troncos colgantes (se queman con KILLA y le caen encima)
+        Material mat = MaterialCuerda();
+        var troncos = new TroncoColgante[2];
+        float[] xs = { 214.5f, 219.5f };
+        for (int i = 0; i < 2; i++)
+        {
+            var go = new GameObject("TroncoColgante_" + (i + 1));
+            go.transform.SetParent(arena, false);
+            go.transform.position = new Vector3(xs[i], 3.3f, 0f);
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(2.8f, 1.4f);
+            var img = new GameObject("Tronco");
+            img.transform.SetParent(go.transform, false);
+            var sr = img.AddComponent<SpriteRenderer>();
+            sr.sprite = sprites["Tronco"];
+            sr.sortingOrder = 4;
+            var lr = go.AddComponent<LineRenderer>();
+            lr.sharedMaterial = mat;
+            lr.positionCount = 2;
+            lr.useWorldSpace = true;
+            lr.widthMultiplier = 0.09f;
+            lr.startColor = lr.endColor = new Color(0.55f, 0.4f, 0.22f);
+            lr.sortingOrder = 3;
+            lr.SetPosition(0, new Vector3(xs[i], 10f, 0f));
+            lr.SetPosition(1, new Vector3(xs[i], 3.5f, 0f));
+            var tc = go.AddComponent<TroncoColgante>();
+            tc.jefe = jefe;
+            tc.tronco = sr;
+            tc.cuerda = lr;
+            tc.particulasFuego = AssetDatabase.LoadAssetAtPath<GameObject>(CarpetaPrefabs + "/Particulas_Brasas.prefab");
+            tc.prefabDestello = prefabs["Destello"];
+            tc.sonidoQuemar = sonidos["disparo"];
+            tc.sonidoRebote = sonidos["aterrizar"];
+            tc.sonidoRomper = sonidos["roca"];
+            troncos[i] = tc;
+        }
+        jefe.troncos = troncos;
+    }
+
+    // Muro morado semitransparente que cierra la arena durante el combate
+    static GameObject MuroMagico(Transform padre, string nombre, float x)
+    {
+        var go = new GameObject(nombre);
+        go.transform.SetParent(padre, false);
+        go.transform.position = new Vector3(x, 4.5f, 0f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprites["Piedra"];
+        sr.drawMode = SpriteDrawMode.Tiled;
+        sr.size = new Vector2(0.4f, 14f);
+        sr.color = new Color(0.55f, 0.2f, 0.85f, 0.45f);
+        sr.sortingOrder = 9;
+        go.AddComponent<BoxCollider2D>().size = new Vector2(0.4f, 14f);
+        return go;
     }
 
     static void RamaEn(Transform padre, string prefab, float x, float y)

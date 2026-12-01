@@ -9,7 +9,7 @@ using UnityEngine;
 // Con la mitad de vida entra en fase 2 (furioso): un poco más rápido y más proyectiles.
 // El látigo normal le quita 1 de vida, el látigo de fuego (cara Killa) 2 y el pisotón 2.
 [RequireComponent(typeof(Rigidbody2D))]
-public class JefeSupay : MonoBehaviour, IGolpeable
+public class JefeSupay : MonoBehaviour, IGolpeable, IJefe
 {
     public string nombre = "GRAN SUPAY";
     public int vidaMaxima = 6;
@@ -36,6 +36,8 @@ public class JefeSupay : MonoBehaviour, IGolpeable
     public AudioClip sonidoMuerte;
 
     public int Vida { get; private set; }
+    public string Nombre => nombre;
+    public Vector3 Posicion => transform.position;
     public bool Activo { get; private set; }
     public bool Muerto { get; private set; }
     public bool EnFase2 => Vida <= vidaMaxima / 2;

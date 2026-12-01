@@ -58,6 +58,7 @@ public class HUDJuego : MonoBehaviour
     public Text textoRecord;
 
     private float puntajeMostrado;
+    private Text textoBotonMenu;
     private bool estrellasMostradas;
 
     void Update()
@@ -109,14 +110,14 @@ public class HUDJuego : MonoBehaviour
         }
 
         // Barra del jefe
-        JefeSupay jefe = gm.Jefe;
+        IJefe jefe = gm.Jefe;
         bool mostrarJefe = jefe != null && jefe.Activo && !jefe.Muerto && !gm.Ganado;
         panelJefe.SetActive(mostrarJefe);
         if (mostrarJefe)
         {
             rellenoJefe.anchorMax = new Vector2(jefe.VidaNormalizada, 1f);
             imagenRellenoJefe.color = jefe.EnFase2 ? new Color(1f, 0.25f, 0.1f) : new Color(0.65f, 0.2f, 0.9f);
-            nombreJefe.text = jefe.nombre + (jefe.EnFase2 ? "  ·  ¡FURIOSO!" : "");
+            nombreJefe.text = jefe.Nombre + (jefe.EnFase2 ? "  ·  ¡FURIOSO!" : "");
         }
 
         // Pausa, victoria o derrota
@@ -137,14 +138,22 @@ public class HUDJuego : MonoBehaviour
             estrellasMostradas = true;
             StartCoroutine(AnimarEstrellas(gm));
         }
+        // En el último nivel, al ganar, el botón "Mapa" pasa a ser "Créditos" (final del juego)
+        if (textoBotonMenu == null)
+        {
+            Transform b = panelFinal.transform.Find("Boton_Menu/Texto");
+            if (b != null) textoBotonMenu = b.GetComponent<Text>();
+        }
+        if (textoBotonMenu != null) textoBotonMenu.text = gm.Ganado && gm.UltimoNivel ? "Créditos" : "Mapa";
+
         if (gm.Ganado)
         {
-            tituloFinal.text = "¡NIVEL COMPLETADO!";
+            tituloFinal.text = gm.UltimoNivel ? "¡JUEGO COMPLETADO!" : "¡NIVEL COMPLETADO!";
             tituloFinal.color = new Color(1f, 0.85f, 0.2f);
-            fraseFinal.text = "El Diablo Huma protegió los Andes";
+            fraseFinal.text = gm.UltimoNivel ? "El Inti brilla y el Ukuku vuelve a cuidar el bosque" : "El Diablo Huma protegió los Andes";
             datoFinal.text = "Tiempo " + GameManager.Formato(gm.TiempoJuego) + "   ·   Puntaje " + gm.Puntaje +
                              "   ·   Supay vencidos: " + gm.EnemigosDerrotados +
-                             (gm.JefeVencido ? "   ·   Gran Supay ✔" : "");
+                             (gm.JefeVencido ? (gm.Jefe is JefeUkuku ? "   ·   Ukuku liberado ✔" : "   ·   Gran Supay ✔") : "");
             if (textoRecord != null) textoRecord.text = gm.MejorTiempo < 0f ? ""
                 : (gm.NuevoRecord ? "¡NUEVO RÉCORD!  " : "Mejor tiempo  ") + GameManager.Formato(gm.MejorTiempo);
         }

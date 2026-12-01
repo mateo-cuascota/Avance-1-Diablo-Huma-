@@ -63,7 +63,7 @@ public class EfectosPantalla : MonoBehaviour
         }
 
         // Estados que se mezclan suavemente
-        JefeSupay j = gm.Jefe;
+        IJefe j = gm.Jefe;
         bool peleando = j != null && j.Activo && !j.Muerto;
         bool celebrando = !gm.Jugando && !gm.Pausado && !gm.Perdido;
         noche = Mathf.MoveTowards(noche, MascaraDual.Actual == Cara.Killa ? 1f : 0f, 3f * dt);

@@ -51,7 +51,7 @@ public class GameManager : MonoBehaviour
     private bool congelando;
     private bool hayJefe;
     private bool jefeDerrotado;
-    private JefeSupay jefe;
+    private IJefe jefe;
     private Estado estado = Estado.Jugando;
 
     [Header("Interfaz")]
@@ -74,7 +74,7 @@ public class GameManager : MonoBehaviour
     public bool NuevoRecord => nuevoRecord;
     public float MejorTiempo => mejorTiempo;
     public bool MetaAbierta => monedasRecogidas >= totalMonedas && (!hayJefe || jefeDerrotado);
-    public JefeSupay Jefe => jefe;
+    public IJefe Jefe => jefe;
     public MovimientoJugador Jugador => jugador;
     public string Mensaje => Time.unscaledTime < tiempoMensaje ? mensajeTemporal : "";
     public static string Formato(float t) => FormatoTiempo(t);
@@ -120,7 +120,9 @@ public class GameManager : MonoBehaviour
         jugador = FindAnyObjectByType<MovimientoJugador>();
         reaparicion = jugador != null ? jugador.GetComponent<ReaparicionJugador>() : null;
         camara = FindAnyObjectByType<CamaraSeguir>();
-        hayJefe = FindAnyObjectByType<JefeSupay>() != null;
+        // Hay jefe si algún objeto del nivel es un jefe final (Gran Supay o Ukuku)
+        foreach (MonoBehaviour mb in FindObjectsByType<MonoBehaviour>())
+            if (mb is IJefe) { hayJefe = true; break; }
         Progreso.UltimoNivel = numeroNivel;
     }
 
@@ -172,7 +174,9 @@ public class GameManager : MonoBehaviour
 
     public void IrAlMenu()
     {
-        string destino = Progreso.EscenaSegura(escenaMenu, "MenuPrincipal");
+        // Al ganar el último nivel, el final del juego son los créditos
+        string destino = estado == Estado.Ganado && UltimoNivel && Application.CanStreamedLevelBeLoaded("Creditos")
+            ? "Creditos" : Progreso.EscenaSegura(escenaMenu, "MenuPrincipal");
         CambiarEscena(() => SceneManager.LoadScene(destino));
     }
 
@@ -275,24 +279,30 @@ public class GameManager : MonoBehaviour
 
     // --- Jefe final ---
 
-    public void IniciarJefe(JefeSupay j)
+    public void IniciarJefe(IJefe j)
     {
         jefe = j;
+        musicaRapida = false;
         if (fuenteMusica != null) fuenteMusica.pitch = 1.18f;   // la música se acelera en la pelea
-        RestaurarVidas("¡EL GRAN SUPAY DESPIERTA!  ·  Vidas recuperadas");   // entra a la pelea con todas las vidas
+        string titulo = j is JefeSupay ? "¡EL GRAN SUPAY DESPIERTA!" : "¡" + j.Nombre + " TE ENFRENTA!";
+        RestaurarVidas(titulo + "  ·  Vidas recuperadas");   // entra a la pelea con todas las vidas
     }
 
-    public void JefeDerrotado()
+    // logro: "Venciste al Gran Supay", "Liberaste al Ukuku"...
+    public void JefeDerrotado(string logro = "¡Venciste al Gran Supay!")
     {
         jefeDerrotado = true;
         enemigosDerrotados++;
-        if (jefe != null) SumarPuntos(500, jefe.transform.position);
+        if (jefe != null) SumarPuntos(500, jefe.Posicion);
         if (fuenteMusica != null) fuenteMusica.pitch = 1f;
         ReproducirSonido(sonidoVictoria);
         MostrarMensaje(monedasRecogidas >= totalMonedas
-            ? "¡Venciste al Gran Supay! La meta está abierta"
-            : "¡Venciste al Gran Supay! Aún faltan Inti");
+            ? logro + " La meta está abierta"
+            : logro + " Aún faltan Inti", 4f);
     }
+
+    // ¿Es el último nivel del juego? (al ganarlo, el botón lleva a los créditos)
+    public bool UltimoNivel => numeroNivel >= Progreso.TotalNiveles;
 
     public void RecogerPowerUp(PowerUp.Tipo tipo)
     {
@@ -507,7 +517,7 @@ public class GameManager : MonoBehaviour
             GUI.color = antes;
             estiloTexto.fontSize = estiloSombra.fontSize = Mathf.Max(12, tam * 2 / 3);
             estiloTexto.normal.textColor = Color.white;
-            Texto(new Rect(0, barra.y - tam * 1.1f, Screen.width, tam), jefe.nombre + (jefe.EnFase2 ? "  ·  ¡FURIOSO!" : ""));
+            Texto(new Rect(0, barra.y - tam * 1.1f, Screen.width, tam), jefe.Nombre + (jefe.EnFase2 ? "  ·  ¡FURIOSO!" : ""));
         }
 
         // Cartel del nombre del nivel al empezar

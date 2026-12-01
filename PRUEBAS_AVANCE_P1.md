@@ -42,6 +42,24 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Fase 7: liberar al Ukuku y final del juego
+- [ ] Al terminar la persecución el oso ruge y se adelanta de un salto hacia el claro
+- [ ] Antes del claro hay una bandera y el aviso "el Ukuku te espera"
+- [ ] Al entrar a la arena: se cierran los muros morados, la cámara muestra toda la arena, el oso cae de un salto, golpea el suelo, ruge y aparece "UKUKU · GUARDIÁN DEL BOSQUE"; se recuperan las vidas
+- [ ] Aparece la barra de vida del Ukuku
+- [ ] Mientras está furioso, el látigo rebota y avisa "¡Atúrdelo primero!"
+- [ ] Fase 1: ruge y embiste; desde una rama (o con salto KILLA) no te alcanza; al chocar con el árbol queda aturdido con estrellas
+- [ ] Aturdido, el látigo le quita vida (KILLA quita más) y parpadea; tras varios golpes se recupera
+- [ ] Fase 2: camina bajo los troncos y golpea el suelo (caen rocas)
+- [ ] El látigo normal no corta la cuerda del tronco; el de fuego la quema y el tronco cae
+- [ ] Si el tronco le cae encima, pierde vida y queda aturdido; el tronco vuelve a aparecer
+- [ ] Fase 3: la barra se pone roja ("¡FURIOSO!") y ataca más rápido
+- [ ] Con la vida en cero se queda aturdido: el fuego no lo cura y aparece el aviso de usar INTI
+- [ ] Con INTI: cámara lenta, la calavera se rompe, el oso se sienta tranquilo, +1 vida y "¡Liberaste al Ukuku!"
+- [ ] Se abren los muros y el portal se enciende (con los 15 Inti)
+- [ ] Al entrar al portal: "¡JUEGO COMPLETADO!", estrellas, "Ukuku liberado ✔" y el botón "Créditos" lleva a los créditos
+- [ ] F4 en el Nivel 2 lleva justo antes de la arena
+
 ### Fase 6: persecución del Ukuku (Nivel 2, después del bosque)
 - [ ] Antes de la persecución aparece el aviso "El suelo tiembla..." y hay una bandera
 - [ ] Al pasar la zona: el jugador se detiene, la cámara se acerca, el Ukuku llega corriendo, ruge y aparece su nombre en grande

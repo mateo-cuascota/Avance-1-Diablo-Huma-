@@ -233,13 +233,30 @@ public class Persecucion : MonoBehaviour
     void Terminar()
     {
         fase = Fase.Terminada;
-        oso.Rugir();
+        StartCoroutine(Salir());
         if (camara != null) camara.adelanto = adelantoOriginal;
         if (GameManager.Instance != null)
         {
             GameManager.Instance.MusicaPersecucion(false);
             GameManager.Instance.MostrarMensaje("¡Escapaste! Pero el Ukuku sigue corrompido...", 3.5f);
         }
+    }
+
+    // Ruge y se adelanta de un salto hacia el claro del bosque, donde espera para el combate final
+    IEnumerator Salir()
+    {
+        oso.Rugir();
+        yield return new WaitForSeconds(1.3f);
+        oso.Correr();
+        Vector3 desde = oso.transform.position;
+        float hastaX = jugador.transform.position.x + 22f;
+        for (float t = 0f; t < 1.4f; t += Time.deltaTime)
+        {
+            float p = t / 1.4f;
+            oso.transform.position = new Vector3(Mathf.Lerp(desde.x, hastaX, p), ySuelo + Mathf.Sin(p * Mathf.PI) * 5.5f, 0f);
+            yield return null;
+        }
+        oso.gameObject.SetActive(false);
     }
 
     // Reaparición en un punto de control
