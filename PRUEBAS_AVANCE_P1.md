@@ -35,11 +35,51 @@ Plataformas 2D con identidad andina ecuatoriana. Durante el **Inti Raymi**, los 
 | **F1** | Panel de depuración: FPS, posición, velocidad, si está en el suelo, cara, vidas, Inti, rocas y fuegos activos |
 | **F2** | Teletransporte al siguiente punto de control |
 | **F3** | Restaura las vidas |
-| **F4** | Teletransporte a la arena del jefe |
+| **F4** | Abre la puerta del sol y teletransporta a la arena del jefe |
+| **F6** | Suma 3 Inti para probar las etapas del amanecer |
 
 En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área del látigo, el detector de suelo, la patrulla de los Supay, el rango de los tiradores, la zona de rocas y la altura del jefe.
 
 ## Lista de pruebas (marca ✔ al probar)
+
+### Fase 1: salto visual (luces, post-procesado, partículas)
+- [ ] El nivel empieza con un círculo negro que se abre desde el Diablo Huma
+- [ ] Al reiniciar (R) o ir al menú (M) el círculo se cierra sobre el Diablo Huma antes de cambiar de escena
+- [ ] La luz del mundo es fría y apagada al inicio, y se vuelve cálida con cada etapa del amanecer
+- [ ] Al subir de etapa hay un destello dorado y el resplandor (bloom) aumenta un momento
+- [ ] Los Inti brillan e iluminan a su alrededor; las bolas de fuego también
+- [ ] En KILLA cae la noche: todo se oscurece, el Diablo Huma lleva luz propia, el látigo ilumina y aparecen luciérnagas
+- [ ] Con más etapas del amanecer flotan más motas de polen dorado
+- [ ] Al recibir un golpe la pantalla se tiñe de rojo y los colores se separan un instante
+- [ ] En la pelea con el Gran Supay los bordes de la pantalla se oscurecen en morado
+- [ ] En pausa y Game Over el mundo pierde el color detrás del menú
+- [ ] Al recoger un Inti sale un estallido dorado; al vencer a un Supay, humo morado
+- [ ] El látigo de fuego suelta brasas que suben
+- [ ] Al correr sale polvo de los pies
+- [ ] El Diablo Huma se estira al saltar y se aplasta al caer (más cuanto más alto), sin hundirse en el suelo
+- [ ] El portal se ilumina y suelta chispas doradas al abrirse
+- [ ] La versión web mantiene buenos FPS con las luces (F1 muestra los FPS)
+
+### El Amanecer del Inti
+- [ ] El nivel empieza gris, con el sol apagado y la música lenta y bajita; el Diablo Huma, los enemigos y los Inti conservan su color
+- [ ] Cada Inti hace subir el sol, lanza una onda de luz y la música gana velocidad y volumen
+- [ ] 3 Inti: el cielo empieza a recuperar el color
+- [ ] 6 Inti: vuelven el color del paisaje y las nubes, y se gana +1 vida
+- [ ] 9 Inti: las colinas y el pasto reverdecen y el látigo alcanza más lejos (chispas doradas en la punta)
+- [ ] 12 Inti: vuelven las flores y los cóndores, y desaparece la puerta dorada de la arena
+- [ ] 15 Inti: el sol llega a lo más alto y el látigo hace 1 de daño extra al Gran Supay
+- [ ] Al llegar a la puerta con menos de 12 Inti, aparece el mensaje y el cóndor regresa al jugador al inicio
+- [ ] Al recibir un golpe, el sol tiembla y el color parpadea, pero no se pierde lo recuperado
+- [ ] En cara Killa la noche se aplica sobre el mundo, esté gris o con color
+
+### Cierre del nivel y puntaje
+- [ ] La meta es un portal inca apagado y se enciende al tener todos los Inti y vencer al jefe
+- [ ] Al entrar al portal cae confeti, el Diablo Huma salta y suena la música antes de la pantalla final
+- [ ] Aparecen de 1 a 3 estrellas una por una, según Inti, vidas y tiempo
+- [ ] Cada Inti muestra +100 y cada Supay +500, y el puntaje sube en el HUD
+- [ ] La barra del recorrido avanza con el Diablo Huma hacia el Gran Supay
+- [ ] Al entrar a la arena la cámara se acerca, aparece GRAN SUPAY en grande y ruge; el jugador recupera el control después
+- [ ] Al ganar se guarda el mejor tiempo y aparece en el menú; las partidas con teclas F no cuentan
 
 ### Máscara de dos caras
 - [ ] C cambia entre INTI y KILLA: cambia el ícono del HUD, el escenario anochece en KILLA y suena el cambio
@@ -111,7 +151,7 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 - [ ] Al morir explota varias veces, suelta un choclo y los muros desaparecen
 
 ### Fin del nivel
-- [ ] La meta sin todos los Inti muestra cuántos faltan
+- [ ] La meta sin todos los Inti muestra cuántos faltan y el cóndor regresa al jugador al inicio
 - [ ] La meta con el jefe vivo dice "Derrota al Gran Supay para abrir la meta"
 - [ ] Con todos los Inti y el jefe vencido aparece "¡Nivel completado!" con el tiempo y los Supay vencidos
 - [ ] Con 0 vidas aparece "Game Over"

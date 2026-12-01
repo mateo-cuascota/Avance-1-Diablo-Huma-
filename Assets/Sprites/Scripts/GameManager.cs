@@ -26,7 +26,25 @@ public class GameManager : MonoBehaviour
     public AudioClip sonidoDanio;
     public AudioClip sonidoCheckpoint;
 
-    private enum Estado { Jugando, Pausado, Ganado, Perdido }
+    [Header("Partículas (Fase 1)")]
+    public GameObject particulasInti;     // estallido dorado al recoger un Inti
+    public GameObject particulasSupay;    // humo morado al vencer a un Supay
+
+    [Header("Estrellas de la victoria")]
+    public int vidasEstrella = 4;
+    public float tiempoEstrella = 240f;      // segundos
+
+    public const string ClaveRecord = "MejorTiempo";
+
+    [HideInInspector] public bool partidaDePrueba;    // si se usaron las teclas F, el tiempo no cuenta como récord
+
+    private enum Estado { Jugando, Celebrando, Pausado, Ganado, Perdido }
+
+    private int puntaje;
+    private bool estrellaVidas;
+    private bool estrellaTiempo;
+    private bool nuevoRecord;
+    private float mejorTiempo = -1f;
 
     private AudioSource fuenteMusica;
     private bool congelando;
@@ -49,6 +67,12 @@ public class GameManager : MonoBehaviour
     public bool Ganado => estado == Estado.Ganado;
     public bool Perdido => estado == Estado.Perdido;
     public bool JefeVencido => jefeDerrotado;
+    public int Puntaje => puntaje;
+    public bool EstrellaVidas => estrellaVidas;
+    public bool EstrellaTiempo => estrellaTiempo;
+    public bool NuevoRecord => nuevoRecord;
+    public float MejorTiempo => mejorTiempo;
+    public bool MetaAbierta => monedasRecogidas >= totalMonedas && (!hayJefe || jefeDerrotado);
     public JefeSupay Jefe => jefe;
     public MovimientoJugador Jugador => jugador;
     public string Mensaje => Time.unscaledTime < tiempoMensaje ? mensajeTemporal : "";
@@ -140,16 +164,26 @@ public class GameManager : MonoBehaviour
 
     public void Reiniciar()
     {
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        int escena = SceneManager.GetActiveScene().buildIndex;
+        CambiarEscena(() => SceneManager.LoadScene(escena));
     }
 
     public void IrAlMenu()
     {
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-        SceneManager.LoadScene(escenaMenu);
+        CambiarEscena(() => SceneManager.LoadScene(escenaMenu));
+    }
+
+    // Si hay transición iris, primero se cierra sobre el Diablo Huma y luego cambia la escena
+    void CambiarEscena(System.Action cargar)
+    {
+        System.Action alTerminar = () =>
+        {
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            cargar();
+        };
+        if (TransicionIris.Instance != null) TransicionIris.Instance.Cerrar(alTerminar);
+        else alTerminar();
     }
 
     public void ReproducirSonido(AudioClip clip)
@@ -158,21 +192,52 @@ public class GameManager : MonoBehaviour
             fuenteEfectos.PlayOneShot(clip);
     }
 
-    public void RecogerMoneda()
+    public void GanarVida()
+    {
+        if (vidas < vidasMaximas) vidas++;
+    }
+
+    // La música empieza lenta y bajita, y se recupera con cada Inti
+    public void ProgresoMusica(float t)
+    {
+        if (fuenteMusica == null || (jefe != null && jefe.Activo && !jefe.Muerto)) return;
+        fuenteMusica.pitch = Mathf.Lerp(0.85f, 1f, t);
+        fuenteMusica.volume = Mathf.Lerp(0.18f, 0.35f, t);
+    }
+
+    public void RecogerMoneda(Vector3 posicion)
     {
         if (estado != Estado.Jugando) return;
 
         monedasRecogidas++;
         ReproducirSonido(sonidoMoneda);
+        Particulas(particulasInti, posicion);
+        SumarPuntos(100, posicion);
 
-        if (monedasRecogidas == totalMonedas)
+        if (AmanecerInti.Instance != null)
+            AmanecerInti.Instance.IntiRecogido(monedasRecogidas, totalMonedas, posicion);
+        else if (monedasRecogidas == totalMonedas)
             MostrarMensaje("¡Tienes todos los Inti! Ve a la meta");
     }
 
-    public void EnemigoDerrotado()
+    public void EnemigoDerrotado(Vector3 posicion)
     {
         enemigosDerrotados++;
         ReproducirSonido(sonidoEnemigo);
+        Particulas(particulasSupay, posicion);
+        SumarPuntos(500, posicion);
+    }
+
+    // Instancia un prefab de partículas (se destruye solo al terminar)
+    public static void Particulas(GameObject prefab, Vector3 posicion)
+    {
+        if (prefab != null) Instantiate(prefab, new Vector3(posicion.x, posicion.y, 0f), Quaternion.identity);
+    }
+
+    public void SumarPuntos(int puntos, Vector3 posicion)
+    {
+        puntaje += puntos;
+        if (hud != null) hud.MostrarPuntos(puntos, posicion);
     }
 
     public void PuntoDeControl()
@@ -210,6 +275,7 @@ public class GameManager : MonoBehaviour
     {
         jefeDerrotado = true;
         enemigosDerrotados++;
+        if (jefe != null) SumarPuntos(500, jefe.transform.position);
         if (fuenteMusica != null) fuenteMusica.pitch = 1f;
         ReproducirSonido(sonidoVictoria);
         MostrarMensaje(monedasRecogidas >= totalMonedas
@@ -273,6 +339,7 @@ public class GameManager : MonoBehaviour
         vidas--;
         ReproducirSonido(sonidoDanio != null ? sonidoDanio : sonidoGolpe);
         Impacto(0.08f, 0.3f);
+        if (AmanecerInti.Instance != null) AmanecerInti.Instance.JugadorGolpeado();
 
         if (vidas <= 0)
         {
@@ -291,6 +358,7 @@ public class GameManager : MonoBehaviour
         if (faltan > 0)
         {
             MostrarMensaje("Te faltan " + faltan + " Inti para abrir la meta");
+            if (AmanecerInti.Instance != null) AmanecerInti.Instance.LlevarAlInicio();
             return;
         }
         if (hayJefe && !jefeDerrotado)
@@ -299,9 +367,41 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        estado = Estado.Ganado;
+        // Fiesta: el juego no se corta de golpe, primero hay confeti y música
+        estado = Estado.Celebrando;
+        CalcularResultado();
         ReproducirSonido(sonidoVictoria);
-        Time.timeScale = 0f;
+        if (fuenteMusica != null)
+        {
+            fuenteMusica.pitch = 1.05f;
+            fuenteMusica.volume = 0.55f;
+        }
+        CelebracionVictoria fiesta = GetComponent<CelebracionVictoria>();
+        if (fiesta != null) fiesta.Iniciar(jugador);
+        StartCoroutine(MostrarVictoria());
+    }
+
+    IEnumerator MostrarVictoria()
+    {
+        yield return new WaitForSecondsRealtime(2.8f);
+        estado = Estado.Ganado;
+    }
+
+    // 1 estrella por completar el nivel con todos los Inti; otra por las vidas y otra por el tiempo.
+    // También guarda el mejor tiempo.
+    void CalcularResultado()
+    {
+        estrellaVidas = vidas >= vidasEstrella;
+        estrellaTiempo = tiempoJuego <= tiempoEstrella;
+
+        mejorTiempo = PlayerPrefs.GetFloat(ClaveRecord, -1f);
+        if (!partidaDePrueba && (mejorTiempo < 0f || tiempoJuego < mejorTiempo))
+        {
+            nuevoRecord = true;
+            mejorTiempo = tiempoJuego;
+            PlayerPrefs.SetFloat(ClaveRecord, mejorTiempo);
+            PlayerPrefs.Save();
+        }
     }
 
     public void MostrarMensaje(string texto, float duracion = 2.5f)

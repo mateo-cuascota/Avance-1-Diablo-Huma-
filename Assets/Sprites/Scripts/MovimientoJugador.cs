@@ -25,6 +25,13 @@ public class MovimientoJugador : MonoBehaviour
     public AudioClip sonidoSalto;
     public AudioClip sonidoAterrizar;
     public GameObject prefabPolvo;
+    public ParticleSystem polvoCorrer;         // estela de polvo en los pies al correr (Fase 1)
+    public GameObject particulasFuego;         // brasas del látigo de fuego (Fase 1)
+
+    [Header("Squash & stretch")]
+    public float estirarSalto = 0.18f;         // se estira al saltar
+    public float aplastarMax = 0.28f;          // se aplasta al caer, según la altura
+    public float recuperacion = 10f;
 
     [Header("Latigazo (tecla X)")]
     public AudioClip sonidoLatigo;
@@ -41,6 +48,8 @@ public class MovimientoJugador : MonoBehaviour
     private Rigidbody2D rb;
     private Collider2D col;
     private MascaraDual mascara;
+    private bool latigoLargo;
+    private float finCinematica;
     private Transform partesVisuales;
     private Animator[] animaciones;
     private bool[] animTieneVelocidad, animTieneEnAire, animTieneAtacar;
@@ -60,6 +69,12 @@ public class MovimientoJugador : MonoBehaviour
 
     private readonly List<Collider2D> resultados = new List<Collider2D>();
 
+    // Squash & stretch: se deforman solo las partes visuales, nunca el collider
+    private Vector3 escalaVisual = Vector3.one;
+    private Vector3 posicionVisual;
+    private float alturaPies;
+    private Vector2 deformacion = Vector2.one;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -70,6 +85,14 @@ public class MovimientoJugador : MonoBehaviour
 
         // Las partes del cuerpo se voltean para mirar hacia donde camina
         partesVisuales = transform.Find("Partes_DiabloHuma");
+        if (partesVisuales != null)
+        {
+            Vector3 e = partesVisuales.localScale;
+            escalaVisual = new Vector3(Mathf.Abs(e.x), e.y, e.z);
+            posicionVisual = partesVisuales.localPosition;
+            // Distancia (en el espacio del jugador) de las partes a los pies, para aplastar sin despegarse del suelo
+            alturaPies = transform.InverseTransformPoint(new Vector3(0f, col.bounds.min.y, 0f)).y - posicionVisual.y;
+        }
 
         // Se revisa una sola vez qué parámetros tiene cada Animator (antes se hacía en cada frame)
         animaciones = GetComponentsInChildren<Animator>();
@@ -95,7 +118,11 @@ public class MovimientoJugador : MonoBehaviour
         bool atacar = false;
         Keyboard k = Keyboard.current;
 
-        if (k != null)
+        // Sin control durante la entrada del jefe y la celebración final
+        bool sinControl = Time.unscaledTime < finCinematica ||
+                          (GameManager.Instance != null && !GameManager.Instance.Jugando);
+
+        if (k != null && !sinControl)
         {
             if (k.aKey.isPressed || k.leftArrowKey.isPressed) movimiento -= 1f;
             if (k.dKey.isPressed || k.rightArrowKey.isPressed) movimiento += 1f;
@@ -119,9 +146,18 @@ public class MovimientoJugador : MonoBehaviour
         if (movimiento != 0f) Mirando = movimiento > 0f;
         if (partesVisuales != null)
         {
-            Vector3 escala = partesVisuales.localScale;
-            escala.x = Mathf.Abs(escala.x) * (Mirando ? 1f : -1f);
-            partesVisuales.localScale = escala;
+            // Vuelve poco a poco a su forma normal después de estirarse o aplastarse
+            deformacion = Vector2.Lerp(deformacion, Vector2.one, recuperacion * Time.deltaTime);
+            partesVisuales.localScale = new Vector3(escalaVisual.x * deformacion.x * (Mirando ? 1f : -1f),
+                                                    escalaVisual.y * deformacion.y, escalaVisual.z);
+            partesVisuales.localPosition = posicionVisual + Vector3.up * alturaPies * (1f - deformacion.y);
+        }
+
+        // Polvo en los pies mientras corre por el suelo
+        if (polvoCorrer != null)
+        {
+            ParticleSystem.EmissionModule em = polvoCorrer.emission;
+            em.rateOverTime = enSuelo && Mathf.Abs(rb.linearVelocity.x) > 3f ? 16f : 0f;
         }
 
         if (atacar)
@@ -227,6 +263,9 @@ public class MovimientoJugador : MonoBehaviour
         if (!enSuelo) caidaMaxima = Mathf.Min(caidaMaxima, rb.linearVelocity.y);
         if (enSuelo && !estabaEnSuelo)
         {
+            // Aterrizaje: se aplasta más cuanto más fuerte cae
+            float a = aplastarMax * Mathf.Clamp01(-caidaMaxima / velocidadMaxCaida);
+            if (a > 0.04f) deformacion = new Vector2(1f + a, 1f - a);
             if (caidaMaxima < -6f)
             {
                 Destello.Polvo(prefabPolvo, Pies(), 9);
@@ -244,6 +283,7 @@ public class MovimientoJugador : MonoBehaviour
 
     void EfectoSalto()
     {
+        deformacion = new Vector2(1f - estirarSalto * 0.6f, 1f + estirarSalto);
         Destello.Polvo(prefabPolvo, Pies(), 6);
         if (GameManager.Instance != null) GameManager.Instance.ReproducirSonido(sonidoSalto);
     }
@@ -261,12 +301,20 @@ public class MovimientoJugador : MonoBehaviour
 
     void AplicarLatigazo()
     {
+        // Chispas doradas en la punta para que se note el látigo largo
+        if (latigoLargo)
+        {
+            float punta = (Mirando ? 1f : -1f) * tamanoGolpe.x * 0.5f;
+            Destello.Crear(prefabPolvo, CentroGolpe() + Vector2.right * punta, new Color(1f, 0.85f, 0.3f), 8);
+        }
+
         // Látigo de fuego: llamarada en el área del golpe
         if (MascaraDual.LatigoDeFuego)
         {
             Destello d = Destello.Crear(prefabPolvo, CentroGolpe(), new Color(1f, 0.5f, 0.1f), 16);
             if (d != null) { d.velocidad = 3f; d.tamano = 0.5f; }
             Destello.Crear(prefabPolvo, CentroGolpe(), new Color(1f, 0.85f, 0.3f), 8);
+            GameManager.Particulas(particulasFuego, CentroGolpe());
             if (GameManager.Instance != null) GameManager.Instance.ReproducirSonido(sonidoLatigoFuego);
         }
 
@@ -294,6 +342,19 @@ public class MovimientoJugador : MonoBehaviour
         float dir = transform.position.x >= desde.x ? 1f : -1f;
         rb.linearVelocity = new Vector2(dir * 7f, 7f);
         bloqueoControl = 0.3f;
+    }
+
+    // Recompensa del amanecer (9 Inti): el latigazo alcanza más lejos
+    public void AlargarLatigo()
+    {
+        if (latigoLargo) return;
+        latigoLargo = true;
+        tamanoGolpe.x *= 1.5f;
+    }
+
+    public void BloquearControl(float segundos)
+    {
+        finCinematica = Time.unscaledTime + segundos;
     }
 
     public void ActivarDobleSalto(float segundos)

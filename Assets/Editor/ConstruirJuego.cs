@@ -34,8 +34,71 @@ public static class ConstruirJuego
     [MenuItem("Diablo Huma/Construir juego completo (Avance P1)")]
     public static void Construir()
     {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+        if (ConstruirTodo())
+            EditorUtility.DisplayDialog("Diablo Huma", "¡Listo! El juego se construyó completo. Abre Nivel 1 o dale Play desde el menú.", "OK");
+    }
+
+    // Un solo clic: construye el juego, lo compila para Web con los ajustes de itch.io y deja el .zip en el Escritorio
+    [MenuItem("Diablo Huma/Construir y exportar .zip para itch.io")]
+    public static void ConstruirYExportar()
+    {
+        if (!ConstruirTodo()) return;
+
+        PlayerSettings.WebGL.template = "APPLICATION:Minimal";
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+        PlayerSettings.WebGL.decompressionFallback = true;
+        PlayerSettings.defaultWebScreenWidth = 960;
+        PlayerSettings.defaultWebScreenHeight = 600;
+        AssetDatabase.SaveAssets();
+
+        string escritorio = System.Environment.GetFolderPath(System.Environment.SpecialFolder.DesktopDirectory);
+        string carpeta = Path.Combine(escritorio, "BuildWeb");
+        string rutaZip = Path.Combine(escritorio, "DiabloHuma_Web.zip");
+        if (Directory.Exists(carpeta)) Directory.Delete(carpeta, true);
+        Directory.CreateDirectory(carpeta);
+
+        var opciones = new BuildPlayerOptions
+        {
+            scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+            locationPathName = carpeta,
+            target = BuildTarget.WebGL,
+            options = BuildOptions.None
+        };
+        var reporte = BuildPipeline.BuildPlayer(opciones);
+        if (reporte.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+        {
+            EditorUtility.DisplayDialog("Diablo Huma", "La compilación Web falló. Revisa los errores en rojo de la Console.", "OK");
             return;
+        }
+
+        // El index.html debe quedar en la primera capa del zip, con rutas que itch.io entienda
+        if (File.Exists(rutaZip)) File.Delete(rutaZip);
+        using (var zip = System.IO.Compression.ZipFile.Open(rutaZip, System.IO.Compression.ZipArchiveMode.Create))
+            foreach (string archivo in Directory.GetFiles(carpeta, "*", SearchOption.AllDirectories))
+            {
+                string relativa = archivo.Substring(carpeta.Length + 1).Replace('\\', '/');
+                System.IO.Compression.ZipFileExtensions.CreateEntryFromFile(zip, archivo, relativa);
+            }
+
+        EditorUtility.DisplayDialog("Diablo Huma", "¡Listo! El archivo DiabloHuma_Web.zip quedó en tu Escritorio. Súbelo a itch.io.", "OK");
+    }
+
+    static bool ConstruirTodo()
+    {
+        // Evita correr una versión vieja de la herramienta o intentarlo con el juego en marcha
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Diablo Huma", "Primero detén el juego (botón Play) y vuelve a pulsar.", "OK");
+            return false;
+        }
+        if (EditorApplication.isCompiling)
+        {
+            EditorUtility.DisplayDialog("Diablo Huma", "Unity todavía está compilando. Espera a que termine y vuelve a pulsar.", "OK");
+            return false;
+        }
+
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return false;
 
         CrearCarpeta("Assets/Sprites", "Generados");
         CrearCarpeta(CarpetaGen, "Animaciones");
@@ -51,6 +114,7 @@ public static class ConstruirJuego
 
         EditorSceneManager.OpenScene(RutaMenu, OpenSceneMode.Single);
         Debug.Log("Avance P1 construido: menú, historia, enemigos Supay, rocas, fuego, power-ups, puntos de control y nivel ampliado. Dale Play desde MenuPrincipal.");
+        return true;
     }
 
     static void CrearCarpeta(string padre, string nombre)
@@ -164,6 +228,21 @@ public static class ConstruirJuego
                         }
                     if (cerca) px[y * W + x] = c;
                 }
+        }
+
+        // Guarda una copia sin color, un poco oscura y fría: el mundo sin sol.
+        // paso = 2 la guarda a media resolución (mismo tamaño en el juego).
+        public Sprite GuardarGris(string nombre, float ppu, Vector2 pivote, int paso = 1)
+        {
+            var g = new Lienzo(W / paso, H / paso);
+            for (int y = 0; y < g.H; y++)
+                for (int x = 0; x < g.W; x++)
+                {
+                    Color c = px[y * paso * W + x * paso];
+                    float l = c.grayscale * 0.8f;
+                    g.px[y * g.W + x] = new Color(l * 0.95f, l * 0.97f, l * 1.05f, c.a);
+                }
+            return g.Guardar(nombre, ppu / paso, pivote);
         }
 
         public Sprite Guardar(string nombre, float ppu, Vector2 pivote)
@@ -324,6 +403,7 @@ public static class ConstruirJuego
 
         GenerarCapasFondo();
         GenerarPiedraYPasto();
+        GenerarPortalYEstrellas();
 
         // Luna creciente (ícono de la cara Killa)
         {
@@ -339,6 +419,118 @@ public static class ConstruirJuego
             l.Contorno(C(0.15f, 0.2f, 0.4f), 2);
             l.Guardar("Luna", 64f, Centro);
         }
+    }
+
+    // ---------- Portal inca de la meta, estrellas de la victoria y confeti ----------
+    static void GenerarPortalYEstrellas()
+    {
+        for (int f = 0; f < 2; f++)
+        {
+            bool encendido = f == 1;
+            var l = new Lienzo(256, 320);
+            Random.InitState(31);
+
+            // Hueco en forma de trapecio, la marca de la arquitectura inca
+            Vector2[] hueco = { V(66, 0), V(190, 0), V(174, 214), V(82, 214) };
+            l.Poligono(C(0.05f, 0.04f, 0.07f), hueco);
+            if (encendido)
+                for (int i = 1; i <= 7; i++)
+                {
+                    float k = i / 7f;
+                    Color luz = Color.Lerp(C(1f, 0.45f, 0.05f), C(1f, 0.97f, 0.75f), k);
+                    float cx = 128f, ab = Mathf.Lerp(62f, 8f, k), ar = Mathf.Lerp(46f, 6f, k), alto = Mathf.Lerp(214f, 96f, k);
+                    l.Poligono(luz, V(cx - ab, 0), V(cx + ab, 0), V(cx + ar, alto), V(cx - ar, alto));
+                }
+
+            // Jambas de piedra: cada fila se inclina hacia adentro al subir
+            int fila = 0;
+            for (int y = 0; y < 212; y += 30, fila++)
+            {
+                float afuera = Mathf.Lerp(18f, 46f, (y + 15f) / 240f);
+                float adentro = Mathf.Lerp(64f, 80f, (y + 15f) / 214f);
+                Color c1 = Color.Lerp(C(0.46f, 0.41f, 0.36f), C(0.64f, 0.59f, 0.51f), Random.value);
+                Color c2 = Color.Lerp(C(0.46f, 0.41f, 0.36f), C(0.64f, 0.59f, 0.51f), Random.value);
+                int s = Random.Range(0, 99999);
+                Bloque(l, afuera + 1, y + 1, adentro - 1, y + 29, c1, s % 3 == 0, false, s);
+                Bloque(l, 256 - adentro + 1, y + 1, 256 - afuera - 1, y + 29, c2, s % 4 == 0, false, s + 1);
+            }
+
+            // Dintel grande con grecas escalonadas
+            Bloque(l, 38, 212, 218, 262, C(0.58f, 0.53f, 0.46f), false, false, 77);
+            Color greca = C(0.3f, 0.26f, 0.22f);
+            for (int i = 0; i < 5; i++)
+            {
+                float x = 58 + i * 30;
+                l.Rectangulo(x, 226, x + 18, 232, greca);
+                l.Rectangulo(x + 6, 232, x + 18, 238, greca);
+                l.Rectangulo(x + 12, 238, x + 18, 246, greca);
+            }
+
+            // Sol Inti sobre el dintel
+            Color rayo = encendido ? C(1f, 0.62f, 0.05f) : C(0.33f, 0.33f, 0.36f);
+            Color disco = encendido ? C(1f, 0.83f, 0.15f) : C(0.42f, 0.42f, 0.45f);
+            const float sx = 128f, sy = 284f;
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i / 12f * Mathf.PI * 2f, da = 0.2f;
+                l.Poligono(rayo,
+                    V(sx + Mathf.Cos(a - da) * 18, sy + Mathf.Sin(a - da) * 18),
+                    V(sx + Mathf.Cos(a + da) * 18, sy + Mathf.Sin(a + da) * 18),
+                    V(sx + Mathf.Cos(a) * 34, sy + Mathf.Sin(a) * 34));
+            }
+            l.Circulo(sx, sy, 21, disco);
+            l.Circulo(sx, sy, 14, encendido ? C(1f, 0.93f, 0.45f) : C(0.5f, 0.5f, 0.53f));
+
+            l.Contorno(C(0.1f, 0.08f, 0.07f), 3);
+            l.Ruido(0.04f, 13);
+            l.Guardar(encendido ? "Portal_On" : "Portal_Off", 80f, V(0.5f, 0f));
+        }
+
+        // Estrella: ganada (dorada) y vacía (oscura)
+        for (int f = 0; f < 2; f++)
+        {
+            var l = new Lienzo(128, 128);
+            var puntas = new Vector2[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float a = Mathf.PI / 2f + i * Mathf.PI / 5f;
+                float r = i % 2 == 0 ? 56f : 24f;
+                puntas[i] = V(64 + Mathf.Cos(a) * r, 62 + Mathf.Sin(a) * r);
+            }
+            l.Poligono(f == 0 ? C(1f, 0.8f, 0.12f) : C(0.2f, 0.2f, 0.25f), puntas);
+            l.Contorno(C(0.15f, 0.1f, 0.03f), 4);
+            l.Guardar(f == 0 ? "Estrella" : "Estrella_Vacia", 100f, Centro);
+        }
+
+        var confeti = new Lienzo(8, 12);
+        confeti.Rectangulo(0, 0, 8, 12, Color.white);
+        confeti.Guardar("Confeti", 40f, Centro);
+    }
+
+    // Convierte la meta en el portal inca, sin tocar su script ni su lógica
+    static void ConfigurarPortal(GameObject meta)
+    {
+        meta.transform.position = new Vector3(80.5f, -2.5f, meta.transform.position.z);
+        meta.transform.localScale = Vector3.one;
+
+        var sr = meta.GetComponent<SpriteRenderer>();
+        sr.sprite = sprites["Portal_Off"];
+        sr.drawMode = SpriteDrawMode.Simple;
+        sr.color = Color.white;
+        sr.sortingOrder = -3;       // detrás del personaje y del pasto
+
+        var box = meta.GetComponent<BoxCollider2D>();
+        box.autoTiling = false;
+        box.size = new Vector2(1.2f, 4f);
+        box.offset = new Vector2(0f, 2f);
+
+        var portal = meta.GetComponent<PortalInca>();
+        if (portal == null) portal = meta.AddComponent<PortalInca>();
+        portal.spriteApagado = sprites["Portal_Off"];
+        portal.spriteEncendido = sprites["Portal_On"];
+        portal.prefabDestello = prefabs["Destello"];
+        portal.sonidoEncender = sonidos["etapa"];
+        EditorUtility.SetDirty(portal);
     }
 
     // ---------- Piedra andina (muro inca) y pasto: se repiten sin cortes en suelos y plataformas ----------
@@ -403,6 +595,7 @@ public static class ConstruirJuego
             }
             l.Ruido(0.06f, 9);
             l.Guardar("Pasto", 128f, Centro);
+            l.GuardarGris("Pasto_Gris", 128f, Centro);
         }
     }
 
@@ -477,6 +670,7 @@ public static class ConstruirJuego
                 }
             Object.DestroyImmediate(original);
             doble.Guardar("Cielo", 100f, Centro);
+            doble.GuardarGris("Cielo_Gris", 100f, Centro, 2);    // a media resolución para que pese menos
         }
 
         // Colinas con terrazas andinas (dos filas: lejana y cercana)
@@ -501,6 +695,7 @@ public static class ConstruirJuego
                 }
             }
             l.Guardar("Colinas", 24f, V(0.5f, 0f));
+            l.GuardarGris("Colinas_Gris", 24f, V(0.5f, 0f));
         }
 
         // Primer plano: pasto, agaves y flores andinas (va delante del jugador)
@@ -532,6 +727,7 @@ public static class ConstruirJuego
                     }
             }
             l.Guardar("PrimerPlano", 24f, V(0.5f, 0f));
+            l.GuardarGris("PrimerPlano_Gris", 24f, V(0.5f, 0f));
         }
 
         // Nubes suaves
@@ -551,6 +747,7 @@ public static class ConstruirJuego
                     }
             }
             l.Guardar("Nubes", 24f, Centro);
+            l.GuardarGris("Nubes_Gris", 24f, Centro);
         }
     }
 
@@ -576,6 +773,7 @@ public static class ConstruirJuego
         Sonido("impacto_suelo", 0.5f, t => Mathf.Lerp(90f, 35f, t / 0.5f), Forma.Seno, 0.6f, 0.05f, 0.65f);
         Sonido("cara_inti", 0.28f, t => Nota(t, 0.06f, 660f, 880f, 1320f), Forma.Triangulo, 0f, 1f, 0.3f);
         Sonido("cara_killa", 0.28f, t => Nota(t, 0.06f, 880f, 660f, 440f), Forma.Seno, 0f, 1f, 0.35f);
+        Sonido("etapa", 0.75f, t => Nota(t, 0.1f, 392f, 523f, 659f, 784f, 1047f), Forma.Triangulo, 0f, 1f, 0.35f);
     }
 
     static float Nota(float t, float paso, params float[] notas)
@@ -1072,16 +1270,16 @@ public static class ConstruirJuego
         zj.camaraY = 1.5f;
 
         // --- Meta al final, detrás de la arena: se abre con todos los Inti y el jefe vencido ---
-        if (meta != null) meta.transform.position = new Vector3(80.5f, -1.5f, meta.transform.position.z);
+        if (meta != null) ConfigurarPortal(meta);
 
         // --- Fondo con profundidad (parallax) en lugar del fondo plano ---
         foreach (GameObject r in escena.GetRootGameObjects())
             if (r.name == "Fondo" || r.name == "Fondo1_0") r.SetActive(false);
 
-        CapaFondo(tFondos, "Capa_Cielo", sprites["Cielo"], new Vector3(0f, 0.5f, 0f), 1.25f, 0.92f, 0.9f, 0f, -50);
-        CapaFondo(tFondos, "Capa_Nubes", sprites["Nubes"], new Vector3(0f, 3.2f, 0f), 1f, 0.8f, 0.85f, 0.35f, -45);
-        CapaFondo(tFondos, "Capa_Colinas", sprites["Colinas"], new Vector3(0f, -5.4f, 0f), 1f, 0.55f, 0.5f, 0f, -40);
-        CapaFondo(tFondos, "Capa_PrimerPlano", sprites["PrimerPlano"], new Vector3(0f, -5.8f, 0f), 1f, -0.35f, 1f, 0f, -5);   // detrás de personajes y suelo para no taparlos
+        CapaFondo(tFondos, "Capa_Cielo", sprites["Cielo"], sprites["Cielo_Gris"], new Vector3(0f, 0.5f, 0f), 1.25f, 0.92f, 0.9f, 0f, -50);
+        CapaFondo(tFondos, "Capa_Nubes", sprites["Nubes"], sprites["Nubes_Gris"], new Vector3(0f, 3.2f, 0f), 1f, 0.8f, 0.85f, 0.35f, -45);
+        CapaFondo(tFondos, "Capa_Colinas", sprites["Colinas"], sprites["Colinas_Gris"], new Vector3(0f, -5.4f, 0f), 1f, 0.55f, 0.5f, 0f, -40);
+        CapaFondo(tFondos, "Capa_PrimerPlano", sprites["PrimerPlano"], sprites["PrimerPlano_Gris"], new Vector3(0f, -5.8f, 0f), 1f, -0.35f, 1f, 0f, -5);   // detrás de personajes y suelo para no taparlos
 
         // --- Cóndores de decoración (entre el cielo y las colinas) ---
         GameObject c1 = Instanciar("Condor", tObjetos, 5f, 3.3f);
@@ -1097,13 +1295,38 @@ public static class ConstruirJuego
         c2.GetComponent<CondorDecorativo>().velocidad = -2.4f;
         c2.transform.localScale = Vector3.one * 0.8f;
 
+        // --- El Amanecer del Inti: sol que sube, puerta de la arena y recompensas ---
+        GameObject puerta = Piso(suelo, tArena, "Puerta_Sol", 63f, 2f, 0.7f, 14f);
+        Transform pastoPuerta = puerta.transform.Find("Pasto");
+        if (pastoPuerta != null) Object.DestroyImmediate(pastoPuerta.gameObject);
+        puerta.GetComponent<SpriteRenderer>().color = new Color(1f, 0.8f, 0.35f);
+        puerta.GetComponent<SpriteRenderer>().sortingOrder = 9;
+
+        var solGO = new GameObject("Sol_Amanecer");
+        solGO.transform.SetParent(tObjetos, false);
+        var srSol = solGO.AddComponent<SpriteRenderer>();
+        srSol.sprite = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Reto/Moneda_Inti.png").OfType<Sprite>().FirstOrDefault();
+        srSol.sortingOrder = -47;       // detrás de nubes y colinas, delante del cielo
+
+        var amanecer = gm.GetComponent<AmanecerInti>();
+        if (amanecer == null) amanecer = gm.gameObject.AddComponent<AmanecerInti>();
+        amanecer.sol = srSol;
+        amanecer.spriteOnda = sprites["Chispa"];
+        amanecer.prefabDestello = prefabs["Destello"];
+        amanecer.sonidoEtapa = sonidos["etapa"];
+        amanecer.puertaArena = puerta;
+        amanecer.condores = new[] { c1, c2 };
+        GameObject inicio = GameObject.Find("PuntoInicio");
+        amanecer.puntoRegreso = inicio != null ? inicio.transform : null;
+        EditorUtility.SetDirty(amanecer);
+
         // --- Cámara con límites ---
         var cam = Object.FindAnyObjectByType<CamaraSeguir>();
         if (cam != null)
         {
             cam.usarLimites = true;
             cam.minX = 0f;
-            cam.maxX = 72.5f;
+            cam.maxX = 73.5f;           // para que el portal inca se vea completo
             cam.minY = -0.5f;
             cam.maxY = 2.5f;
             EditorUtility.SetDirty(cam);
@@ -1131,7 +1354,18 @@ public static class ConstruirJuego
 
         // --- HUD con Canvas ---
         gm.hud = CrearHUD(escena, gm);
+        gm.hud.xInicioRecorrido = jugador.transform.position.x;
+        gm.hud.xFinRecorrido = 64.5f;      // entrada de la arena del Gran Supay
+        EditorUtility.SetDirty(gm.hud);
+
+        var fiesta = gm.GetComponent<CelebracionVictoria>();
+        if (fiesta == null) fiesta = gm.gameObject.AddComponent<CelebracionVictoria>();
+        fiesta.spriteConfeti = sprites["Confeti"];
+        EditorUtility.SetDirty(fiesta);
         EditorUtility.SetDirty(gm);
+
+        // --- Fase 1: luces 2D, post-procesado, partículas y transición iris (Editor/PulidoVisual.cs) ---
+        PulidoVisual.Aplicar(escena, raiz, jugador, gm, meta, sprites["Chispa"]);
 
         EditorSceneManager.MarkSceneDirty(escena);
         EditorSceneManager.SaveScene(escena);
@@ -1204,6 +1438,20 @@ public static class ConstruirJuego
         srP.drawMode = SpriteDrawMode.Tiled;
         srP.size = new Vector2(tam.x + 0.1f, 0.5f);
         srP.sortingOrder = sr.sortingOrder + 1;
+
+        // Pasto sin color encima, que se desvanece en la etapa de las terrazas
+        Transform pastoGris = pasto.Find("Pasto_Gris");
+        if (pastoGris == null)
+        {
+            pastoGris = new GameObject("Pasto_Gris").transform;
+            pastoGris.SetParent(pasto, false);
+        }
+        var srPG = pastoGris.GetComponent<SpriteRenderer>();
+        if (srPG == null) srPG = pastoGris.gameObject.AddComponent<SpriteRenderer>();
+        srPG.sprite = sprites["Pasto_Gris"];
+        srPG.drawMode = SpriteDrawMode.Tiled;
+        srPG.size = srP.size;
+        srPG.sortingOrder = srP.sortingOrder + 1;
     }
 
     // =====================================================================
@@ -1248,6 +1496,8 @@ public static class ConstruirJuego
         ImagenUI(panel.transform, "Icono_Supay", arribaIzq, new Vector2(16, -148), new Vector2(50, 50), sprites["Supay_0"], Color.white);
         hud.textoSupay = TextoUI(panel.transform, "Texto_Supay", arribaIzq, new Vector2(80, -146), new Vector2(300, 54), 38, new Color(0.8f, 0.6f, 1f), TextAnchor.MiddleLeft, "0");
 
+        hud.textoPuntaje = TextoUI(panel.transform, "Texto_Puntaje", arribaIzq, new Vector2(200, -146), new Vector2(215, 54), 38, dorado, TextAnchor.MiddleRight, "0");
+
         // Tiempo y doble salto (arriba a la derecha)
         hud.textoTiempo = TextoUI(c, "Texto_Tiempo", arribaDer, new Vector2(-30, -24), new Vector2(300, 60), 46, Color.white, TextAnchor.MiddleRight, "00:00");
         hud.textoDobleSalto = TextoUI(c, "Texto_DobleSalto", arribaDer, new Vector2(-30, -86), new Vector2(500, 50), 30, new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleRight);
@@ -1257,6 +1507,23 @@ public static class ConstruirJuego
         hud.iconoCara = ImagenUI(c, "Icono_Cara", arribaCentro, new Vector2(-90, -26), new Vector2(80, 80), sInti, Color.white);
         hud.textoCara = TextoUI(c, "Texto_Cara", arribaCentro, new Vector2(40, -32), new Vector2(200, 64), 44, dorado, TextAnchor.MiddleLeft, "INTI");
         TextoUI(c, "Texto_AyudaCara", arribaCentro, new Vector2(0, -116), new Vector2(400, 34), 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter, "C  girar máscara");
+        // Barra del recorrido: el Diablo Huma avanza hacia el Gran Supay
+        var barraRecorrido = ImagenUI(c, "Barra_Recorrido", arribaCentro, new Vector2(0, -172), new Vector2(720, 10), null, new Color(0, 0, 0, 0.55f));
+        var rellenoRecorrido = UI("Relleno", barraRecorrido.transform, Vector2.zero, new Vector2(0, 1), new Vector2(0, 0.5f), Vector2.zero, Vector2.zero);
+        rellenoRecorrido.offsetMin = rellenoRecorrido.offsetMax = Vector2.zero;
+        var imagenRelleno = rellenoRecorrido.gameObject.AddComponent<Image>();
+        imagenRelleno.color = dorado;
+        imagenRelleno.raycastTarget = false;
+        hud.rellenoRecorrido = rellenoRecorrido;
+        ImagenUI(barraRecorrido.transform, "Destino_Supay", new Vector2(1, 0.5f), new Vector2(32, 0), new Vector2(60, 60), sprites["Supay_0"], Color.white);
+        var marca = ImagenUI(barraRecorrido.transform, "Marca_Diablo", new Vector2(0, 0.5f), Vector2.zero, new Vector2(54, 54), sCabeza, Color.white);
+        marca.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        hud.marcaRecorrido = marca.rectTransform;
+
+        // Nombre grande en la entrada del jefe
+        hud.textoNombreJefe = TextoUI(c, "Texto_NombreJefe", new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(1800, 240), 150, new Color(1f, 0.35f, 0.2f), TextAnchor.MiddleCenter);
+        hud.textoNombreJefe.gameObject.SetActive(false);
+
         hud.spriteSol = sInti;
         hud.spriteLuna = sprites["Luna"];
 
@@ -1288,8 +1555,25 @@ public static class ConstruirJuego
         // Panel de pausa / victoria / derrota con botones
         var final = UI("Panel_Final", c, Vector2.zero, Vector2.one, centro, Vector2.zero, Vector2.zero);
         final.offsetMin = final.offsetMax = Vector2.zero;
-        final.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, 0.65f);
+        hud.fondoFinal = final.gameObject.AddComponent<Image>();
+        hud.fondoFinal.color = new Color(0, 0, 0, 0.65f);
         hud.panelFinal = final.gameObject;
+
+        // Estrellas de la victoria
+        var estrellas = UI("Panel_Estrellas", final, centro, centro, centro, new Vector2(0, 410), new Vector2(800, 200));
+        hud.panelEstrellas = estrellas.gameObject;
+        hud.estrellas = new Image[3];
+        hud.estrellaGanada = sprites["Estrella"];
+        hud.estrellaVacia = sprites["Estrella_Vacia"];
+        hud.sonidoEstrella = sonidos["checkpoint"];
+        string[] requisitos = { "Inti", "Vidas: " + gm.vidasEstrella + " o más", "Tiempo: " + GameManager.Formato(gm.tiempoEstrella) + " o menos" };
+        for (int i = 0; i < 3; i++)
+        {
+            float x = (i - 1) * 260f;
+            hud.estrellas[i] = ImagenUI(estrellas, "Estrella_" + (i + 1), centro, new Vector2(x, 20), new Vector2(130, 130), sprites["Estrella_Vacia"], Color.white);
+            TextoUI(estrellas, "Requisito_" + (i + 1), centro, new Vector2(x, -75), new Vector2(320, 40), 26, Color.white, TextAnchor.MiddleCenter, requisitos[i]);
+        }
+        hud.textoRecord = TextoUI(final, "Texto_Record", centro, new Vector2(0, -35), new Vector2(1600, 50), 36, dorado, TextAnchor.MiddleCenter);
         hud.tituloFinal = TextoUI(final, "Titulo", centro, new Vector2(0, 230), new Vector2(1600, 140), 100, dorado, TextAnchor.MiddleCenter, "PAUSA");
         hud.fraseFinal = TextoUI(final, "Frase", centro, new Vector2(0, 110), new Vector2(1600, 70), 46, Color.white, TextAnchor.MiddleCenter);
         hud.datoFinal = TextoUI(final, "Dato", centro, new Vector2(0, 30), new Vector2(1600, 60), 34, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleCenter);
@@ -1416,7 +1700,7 @@ public static class ConstruirJuego
         return m;
     }
 
-    static void CapaFondo(Transform padre, string nombre, Sprite sprite, Vector3 pos, float escala,
+    static void CapaFondo(Transform padre, string nombre, Sprite sprite, Sprite gris, Vector3 pos, float escala,
                           float factorX, float factorY, float viento, int orden)
     {
         var capa = new GameObject(nombre);
@@ -1433,6 +1717,13 @@ public static class ConstruirJuego
         var sr = img.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingOrder = orden;
+
+        // Copia gris encima: AmanecerInti la va desvaneciendo para que aparezca el color
+        var cubierta = new GameObject("Gris");
+        cubierta.transform.SetParent(img.transform, false);
+        var srGris = cubierta.AddComponent<SpriteRenderer>();
+        srGris.sprite = gris;
+        srGris.sortingOrder = orden + 1;
     }
 
     // =====================================================================

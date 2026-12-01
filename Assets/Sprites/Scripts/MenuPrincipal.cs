@@ -23,6 +23,7 @@ public class MenuPrincipal : MonoBehaviour
     private bool mostrandoControles;
     private float fadeSalida = -1f;
     private Vector2 ultimoMouse;
+    private float mejorTiempo = -1f;
 
     private AudioSource fuente;
     private GUIStyle estilo;
@@ -34,6 +35,7 @@ public class MenuPrincipal : MonoBehaviour
     {
         Time.timeScale = 1f;
         fuente = gameObject.AddComponent<AudioSource>();
+        mejorTiempo = PlayerPrefs.GetFloat(GameManager.ClaveRecord, -1f);
         if (musica != null)
         {
             AudioSource m = gameObject.AddComponent<AudioSource>();
@@ -157,6 +159,9 @@ public class MenuPrincipal : MonoBehaviour
         }
         Texto(new Rect(0, h * 0.10f, w * 0.6f, tam * 1.6f), "DIABLO HUMA", tam, new Color(1f, 0.82f, 0.2f));
         Texto(new Rect(0, h * 0.10f + tam * 1.4f, w * 0.6f, tam), "Guardián de los Andes", tam / 2, Color.white);
+        if (mejorTiempo >= 0f)
+            Texto(new Rect(0, h * 0.10f + tam * 2.3f, w * 0.6f, tam * 0.6f), "Mejor tiempo  " + GameManager.Formato(mejorTiempo),
+                  Mathf.Max(14, tam / 3), new Color(1f, 0.82f, 0.2f));
 
         if (mostrandoControles)
         {

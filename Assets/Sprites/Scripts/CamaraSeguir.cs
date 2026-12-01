@@ -21,6 +21,28 @@ public class CamaraSeguir : MonoBehaviour
     void Start()
     {
         if (jugador != null) movimiento = jugador.GetComponent<MovimientoJugador>();
+        cam = GetComponent<Camera>();
+        if (cam != null) tamanoNormal = tamanoObjetivo = cam.orthographicSize;
+    }
+
+    private Camera cam;
+    private float tamanoNormal;
+    private float tamanoObjetivo;
+    private bool enfocando;
+    private Vector2 puntoEnfoque;
+
+    // Acerca la cámara a un punto (entrada del jefe) hasta que se llame a SoltarEnfoque
+    public void Enfocar(Vector2 punto, float tamano)
+    {
+        enfocando = true;
+        puntoEnfoque = punto;
+        tamanoObjetivo = tamano;
+    }
+
+    public void SoltarEnfoque()
+    {
+        enfocando = false;
+        tamanoObjetivo = tamanoNormal;
     }
 
     private bool zonaFija;
@@ -76,6 +98,14 @@ public class CamaraSeguir : MonoBehaviour
             pos.x = Mathf.Clamp(pos.x, minX, maxX);
             pos.y = Mathf.Clamp(pos.y, minY, maxY);
         }
+
+        if (enfocando)
+        {
+            pos.x = Mathf.Lerp(transform.position.x, puntoEnfoque.x, 4f * Time.deltaTime);
+            pos.y = Mathf.Lerp(transform.position.y, puntoEnfoque.y, 4f * Time.deltaTime);
+        }
+        if (cam != null)
+            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, tamanoObjetivo, 4f * Time.deltaTime);
 
         transform.position = pos;
 

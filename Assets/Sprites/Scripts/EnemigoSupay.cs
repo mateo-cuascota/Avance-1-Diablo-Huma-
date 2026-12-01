@@ -163,7 +163,7 @@ public class EnemigoSupay : MonoBehaviour, IGolpeable
 
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.EnemigoDerrotado();
+            GameManager.Instance.EnemigoDerrotado(transform.position);
             GameManager.Instance.ReproducirSonido(sonidoMuerte);
             GameManager.Instance.Impacto(0.07f, 0.15f);
         }

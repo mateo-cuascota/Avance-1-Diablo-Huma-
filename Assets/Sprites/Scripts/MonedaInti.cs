@@ -37,7 +37,7 @@ public class MonedaInti : MonoBehaviour
 
         recogida = true;
         GetComponent<Collider2D>().enabled = false;
-        if (GameManager.Instance != null) GameManager.Instance.RecogerMoneda();
+        if (GameManager.Instance != null) GameManager.Instance.RecogerMoneda(transform.position);
         StartCoroutine(AnimacionRecoger());
     }
 

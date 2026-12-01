@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 //   F1  muestra/oculta el panel de datos (FPS, posición, velocidad, suelo, cara, vidas, Inti)
 //   F2  teletransporta al siguiente punto de control
 //   F3  restaura las vidas
-//   F4  teletransporta a la entrada de la arena del jefe
+//   F4  abre la puerta del sol y teletransporta a la entrada de la arena del jefe
+//   F6  suma 3 Inti para probar las etapas del amanecer
 public class DepuracionJuego : MonoBehaviour
 {
     public bool mostrarPanel;
@@ -33,6 +34,11 @@ public class DepuracionJuego : MonoBehaviour
         Keyboard k = Keyboard.current;
         if (k == null || jugador == null) return;
 
+        // Usar los atajos de prueba invalida el récord de esta partida
+        if (GameManager.Instance != null && (k.f2Key.wasPressedThisFrame || k.f3Key.wasPressedThisFrame ||
+                                             k.f4Key.wasPressedThisFrame || k.f6Key.wasPressedThisFrame))
+            GameManager.Instance.partidaDePrueba = true;
+
         if (k.f1Key.wasPressedThisFrame) mostrarPanel = !mostrarPanel;
         if (k.f3Key.wasPressedThisFrame && GameManager.Instance != null) GameManager.Instance.RestaurarVidas();
 
@@ -43,7 +49,15 @@ public class DepuracionJuego : MonoBehaviour
         }
 
         if (k.f4Key.wasPressedThisFrame)
+        {
+            if (AmanecerInti.Instance != null) AmanecerInti.Instance.AbrirPuerta();
             Teletransportar(new Vector3(xArenaJefe, -0.8f, 0f), "arena del jefe");
+        }
+
+        // F6 suma 3 Inti para probar las etapas del amanecer sin recorrer el nivel
+        if (k.f6Key.wasPressedThisFrame && GameManager.Instance != null)
+            for (int i = 0; i < 3; i++)
+                GameManager.Instance.RecogerMoneda(jugador.transform.position);
     }
 
     void Teletransportar(Vector3 destino, string nombre)
@@ -68,7 +82,7 @@ public class DepuracionJuego : MonoBehaviour
             (gm != null ? "Vidas: " + gm.Vidas + "   Inti: " + gm.MonedasRecogidas + "/" + gm.TotalMonedas + "\n" : "") +
             "Rocas activas: " + FindObjectsByType<Roca>().Length + "\n" +
             "Fuegos activos: " + FindObjectsByType<ProyectilFuego>().Length + "\n" +
-            "F2 punto de control · F3 vidas · F4 jefe";
+            "F2 punto de control · F3 vidas · F4 jefe · F6 +3 Inti";
 
         Rect r = new Rect(Screen.width - 340, Screen.height * 0.25f, 320, 230);
         Color antes = GUI.color;

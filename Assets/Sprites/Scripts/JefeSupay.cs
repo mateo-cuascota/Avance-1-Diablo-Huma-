@@ -228,7 +228,7 @@ public class JefeSupay : MonoBehaviour, IGolpeable
 
     public void RecibirLatigazo(Vector2 desde)
     {
-        Danar(MascaraDual.DanoLatigo);    // 2 con el látigo de fuego
+        Danar(MascaraDual.DanoLatigo + (AmanecerInti.Instance != null ? AmanecerInti.Instance.DanoExtraJefe : 0));    // fuego y amanecer total suman daño
     }
 
     void OnTriggerEnter2D(Collider2D otro) { TocarJugador(otro); }
