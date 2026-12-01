@@ -32,6 +32,15 @@ public class AmanecerInti : MonoBehaviour
     public GameObject[] condores;
     public Transform puntoRegreso;      // si llega a la puerta sin suficientes Inti, el cóndor lo regresa aquí
 
+    [Header("Capas que recuperan el color (nombres de los objetos del fondo)")]
+    public string capaCielo = "Capa_Cielo";
+    public string capaNubes = "Capa_Nubes";
+    public string capaColinas = "Capa_Colinas";
+    public string capaPrimerPlano = "Capa_PrimerPlano";
+
+    [Header("Mensajes de cada etapa (vacío = los del Nivel 1)")]
+    public string[] mensajesEtapa = new string[0];
+
     public int Etapa { get; private set; }
     public int DanoExtraJefe => Etapa >= 5 ? 1 : 0;
 
@@ -71,10 +80,10 @@ public class AmanecerInti : MonoBehaviour
     void Preparar()
     {
         listo = true;
-        cielo = Grupo("Capa_Cielo");
-        nubes = Grupo("Capa_Nubes");
-        colinas = Grupo("Capa_Colinas");
-        primerPlano = Grupo("Capa_PrimerPlano");
+        cielo = Grupo(capaCielo);
+        nubes = Grupo(capaNubes);
+        colinas = Grupo(capaColinas);
+        primerPlano = Grupo(capaPrimerPlano);
 
         var listaPasto = new List<SpriteRenderer>();
         foreach (SpriteRenderer sr in FindObjectsByType<SpriteRenderer>())
@@ -181,27 +190,30 @@ public class AmanecerInti : MonoBehaviour
         gm.ReproducirSonido(sonidoEtapa);
         gm.Impacto(0f, 0.12f);
 
+        // Mensaje propio del nivel (por ejemplo, el bosque que reverdece en el Nivel 2)
+        bool propio = mensajesEtapa != null && etapa - 1 < mensajesEtapa.Length && !string.IsNullOrEmpty(mensajesEtapa[etapa - 1]);
+
         switch (etapa)
         {
             case 1:
-                gm.MostrarMensaje("¡El cielo despierta!", 3f);
+                gm.MostrarMensaje(propio ? mensajesEtapa[0] : "¡El cielo despierta!", 3f);
                 break;
             case 2:
                 gm.GanarVida();
-                gm.MostrarMensaje("Vuelve el color a las montañas  ·  +1 vida", 3f);
+                gm.MostrarMensaje(propio ? mensajesEtapa[1] : "Vuelve el color a las montañas  ·  +1 vida", 3f);
                 break;
             case 3:
                 if (jugador != null) jugador.AlargarLatigo();
-                gm.MostrarMensaje("Las terrazas reverdecen  ·  Látigo más largo", 3f);
+                gm.MostrarMensaje(propio ? mensajesEtapa[2] : "Las terrazas reverdecen  ·  Látigo más largo", 3f);
                 break;
             case 4:
                 foreach (GameObject c in condores)
                     if (c != null) c.SetActive(true);
                 AbrirPuerta();
-                gm.MostrarMensaje("Vuelven los cóndores  ·  ¡Se abrió el camino al Gran Supay!", 3.5f);
+                gm.MostrarMensaje(propio ? mensajesEtapa[3] : "Vuelven los cóndores  ·  ¡Se abrió el camino al Gran Supay!", 3.5f);
                 break;
             default:
-                gm.MostrarMensaje("¡AMANECER!  El sol llegó a lo más alto  ·  Golpe extra contra el jefe", 4f);
+                gm.MostrarMensaje(propio ? mensajesEtapa[4] : "¡AMANECER!  El sol llegó a lo más alto  ·  Golpe extra contra el jefe", 4f);
                 break;
         }
     }

@@ -42,6 +42,21 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Fase 5: Nivel 2, el Bosque Marchito
+- [ ] Con el Nivel 1 ganado, en el mapa el Nivel 2 ya no dice "Próximamente" y ENTER lo abre
+- [ ] Aparece el cartel "NIVEL 2 · El Bosque de Ukuku" y el bosque se ve gris y seco
+- [ ] Cada 3 Inti el bosque recupera color por capas (cielo, árboles lejanos, árboles cercanos y musgo, helechos) con su mensaje
+- [ ] A los 6 Inti se gana +1 vida y a los 9 el látigo alcanza más lejos
+- [ ] Primer pozo: el cartel enseña el gancho y la rama dorada permite cruzar
+- [ ] Los troncos crujen, tiemblan y caen al pisarlos; vuelven a aparecer después
+- [ ] La repisa de arriba se alcanza con la rama (soltando con ESPACIO) o con la pluma de doble salto
+- [ ] Las lianas de la repisa solo se queman con KILLA y esconden 3 Inti
+- [ ] Se pueden encadenar las dos ramas del pozo largo
+- [ ] La rama seca se rompe al poco tiempo
+- [ ] El portal del final se enciende con los 15 Inti y al entrar se gana el nivel (estrellas y récord del Nivel 2)
+- [ ] La barra de recorrido del HUD avanza hasta el portal
+- [ ] En KILLA el bosque anochece y aparecen luciérnagas
+
 ### Fase 4: látigo gancho (escena PracticaGancho)
 - [ ] Cerca de una rama dorada aparece un anillo dorado que late sobre ella
 - [ ] Al saltar, una línea guía tenue une al Diablo Huma con la rama al alcance

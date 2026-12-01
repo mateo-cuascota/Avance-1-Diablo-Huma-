@@ -247,10 +247,10 @@ MonoBehaviour:
   cabeza: {fileID: 7058898234721257068}
   manos:
   - {fileID: 9214062673987086314}
-  - {fileID: 1282396729046439984}
+  - {fileID: 7520963064126104821}
   pies:
   - {fileID: 1484493956739765864}
-  - {fileID: 1539661154829131147}
+  - {fileID: 7427707252268840292}
   prefabDestello: {fileID: 5743093782720957074, guid: be65b4942570b0946a2ba14abe375a83, type: 3}
   sonidoRugido: {fileID: 8300000, guid: bfea0d900aecdc042a2a5b80b8ac6302, type: 3}
   sonidoImpacto: {fileID: 8300000, guid: d031f3803e323b9478aef06990382882, type: 3}
@@ -288,7 +288,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1539661154829131147}
+  - {fileID: 7427707252268840292}
   m_Father: {fileID: 8661313461125329015}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &3228717376868236185
@@ -789,7 +789,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!1 &5729214773592814017
+--- !u!1 &5671161366257025722
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -797,28 +797,28 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1539661154829131147}
+  - component: {fileID: 7520963064126104821}
   m_Layer: 0
-  m_Name: Pie
+  m_Name: Mano
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1539661154829131147
+--- !u!4 &7520963064126104821
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5729214773592814017}
+  m_GameObject: {fileID: 5671161366257025722}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -2.2, z: 0}
+  m_LocalPosition: {x: 1.1, y: -3.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5439126776259856888}
+  m_Father: {fileID: 494562026796375541}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6770614709135370953
 GameObject:
@@ -850,7 +850,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1282396729046439984}
+  - {fileID: 7520963064126104821}
   m_Father: {fileID: 8661313461125329015}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7742379062921920825
@@ -1150,7 +1150,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 1197630970286833857
+    rid: 1197630970286833886
   m_FalloffIntensity: 0.5
   m_Color: {r: 0.75, g: 0.3, b: 1, a: 1}
   m_Intensity: 1
@@ -1196,7 +1196,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 1197630970286833857
+    - rid: 1197630970286833886
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -1204,7 +1204,7 @@ MonoBehaviour:
           rid: -2
         m_Provider2DCache:
           rid: -2
---- !u!1 &7873066666188460411
+--- !u!1 &8523758320801643113
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1212,28 +1212,28 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1282396729046439984}
+  - component: {fileID: 7427707252268840292}
   m_Layer: 0
-  m_Name: Mano
+  m_Name: Pie
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1282396729046439984
+--- !u!4 &7427707252268840292
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7873066666188460411}
+  m_GameObject: {fileID: 8523758320801643113}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.1, y: -3.4, z: 0}
+  m_LocalPosition: {x: 0, y: -2.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 494562026796375541}
+  m_Father: {fileID: 5439126776259856888}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8772595642285300999
 GameObject:

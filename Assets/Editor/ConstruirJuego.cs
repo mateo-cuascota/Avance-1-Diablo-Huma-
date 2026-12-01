@@ -122,6 +122,8 @@ public static partial class ConstruirJuego
         GenerarSonidos();
         CrearPrefabs();
         CrearPrefabsGancho();
+        ImportarArteBosque();
+        CrearPrefabsBosque();
         AmpliarNivel1();
         CrearMenu();
         CrearHistoria();
@@ -129,6 +131,7 @@ public static partial class ConstruirJuego
         CrearCreditos();
         CrearOso();
         CrearPracticaGancho();
+        CrearNivel2();
         ConfigurarBuild();
 
         EditorSceneManager.OpenScene(RutaMenu, OpenSceneMode.Single);
@@ -1402,6 +1405,15 @@ public static partial class ConstruirJuego
         // --- Fase 4: látigo gancho en el jugador (y prefab DiabloHuma para otras escenas) ---
         PrepararGancho(jugador);
 
+        // --- Fase 5: datos que reutiliza el Nivel 2 (ajustes del GameManager y la moneda Inti) ---
+        jsonGameManager = EditorJsonUtility.ToJson(gm);
+        if (modeloMoneda != null)
+        {
+            GameObject copiaMoneda = Object.Instantiate(modeloMoneda);
+            copiaMoneda.name = "MonedaInti";
+            GuardarPrefab(copiaMoneda);
+        }
+
         EditorSceneManager.MarkSceneDirty(escena);
         EditorSceneManager.SaveScene(escena);
     }
@@ -1568,11 +1580,11 @@ public static partial class ConstruirJuego
         hud.cartelNivel = cartel.gameObject.AddComponent<CanvasGroup>();
         TextoUI(cartel, "Titulo_Nivel", centro, new Vector2(0, 30), new Vector2(1600, 100), 72, dorado, TextAnchor.MiddleCenter, gm.nombreNivel);
         TextoUI(cartel, "Subtitulo_Nivel", centro, new Vector2(0, -50), new Vector2(1600, 60), 34, Color.white, TextAnchor.MiddleCenter,
-                "Recupera todos los Inti, vence al Gran Supay y llega a la meta");
+                subtituloHUD);
 
         // Controles (abajo a la izquierda)
         TextoUI(c, "Texto_Controles", abajoIzq, new Vector2(24, 18), new Vector2(1500, 40), 24, Color.white, TextAnchor.MiddleLeft,
-                "A/D o ← → moverse   ·   ESPACIO saltar   ·   X latigazo   ·   C máscara   ·   ESC pausa");
+                controlesHUD);
 
         // Barra del jefe (abajo al centro)
         var panelJefe = UI("Panel_Jefe", c, abajoCentro, abajoCentro, abajoCentro, new Vector2(0, 70), new Vector2(900, 90));
@@ -1839,8 +1851,11 @@ public static partial class ConstruirJuego
             new EditorBuildSettingsScene(RutaHistoria, true),
             new EditorBuildSettingsScene(RutaMapa, true),
             new EditorBuildSettingsScene(RutaNivel, true),
+            new EditorBuildSettingsScene(RutaNivel2, true),
             new EditorBuildSettingsScene(RutaCreditos, true),
         };
+        if (!File.Exists(RutaNivel2))      // si todavía no se construyó el Nivel 2, no se incluye
+            escenas = escenas.Where(e => e.path != RutaNivel2).ToArray();
         EditorBuildSettings.scenes = escenas;
 
         // Si el Build Profile activo (Web) usa su propia lista de escenas, también se actualiza
