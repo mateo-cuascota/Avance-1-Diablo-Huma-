@@ -42,6 +42,17 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Fase 3: Ukuku, el oso guardián (escena PruebaOso)
+- [ ] El oso aparece armado por piezas (cabeza, torso, brazos con armadura, piernas) sin huecos entre ellas
+- [ ] 1 Idle: respira, balancea los brazos y mueve la cabeza
+- [ ] 2 Correr: levanta las piernas una y otra, la cámara tiembla en cada paso
+- [ ] 3 Rugido: abre los brazos, echa la cabeza atrás, ruge y la cámara tiembla; luego vuelve a Idle
+- [ ] 4 Golpe al suelo: sube los brazos sobre la cabeza y los baja; polvo, sonido y sacudida al impactar
+- [ ] 5 Aturdido: se tambalea con estrellas girando sobre la cabeza y a los 3 s vuelve a Idle
+- [ ] 6 Liberación: la calavera tiembla y se rompe, la luz morada pasa a dorada y el oso se sienta tranquilo
+- [ ] La calavera del Supay late en morado mientras el oso está corrompido
+- [ ] Las animaciones se pueden abrir y editar en la ventana Animation (Assets/Sprites/Oso/Animaciones)
+
 ### Fase 2: juego completo (mapa, guardado, opciones, créditos)
 - [ ] El menú tiene JUGAR, OPCIONES, CONTROLES, CRÉDITOS y SALIR, y muestra las estrellas ganadas
 - [ ] La primera vez, JUGAR muestra la historia y al terminarla abre el Mapa de los Andes; después va directo al mapa

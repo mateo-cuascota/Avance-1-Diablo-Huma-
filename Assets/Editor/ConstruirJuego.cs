@@ -125,6 +125,7 @@ public static partial class ConstruirJuego
         CrearHistoria();
         CrearMapa();
         CrearCreditos();
+        CrearOso();
         ConfigurarBuild();
 
         EditorSceneManager.OpenScene(RutaMenu, OpenSceneMode.Single);
