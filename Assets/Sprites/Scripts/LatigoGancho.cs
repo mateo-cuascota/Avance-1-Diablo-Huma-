@@ -72,22 +72,16 @@ public class LatigoGancho : MonoBehaviour
 
     void Update()
     {
-        Keyboard k = Keyboard.current;
         bool jugando = GameManager.Instance == null || GameManager.Instance.Jugando;
 
         if (Enganchado)
         {
             // Subir y bajar por la cuerda
-            if (k != null)
-            {
-                float subir = 0f;
-                if (k.wKey.isPressed || k.upArrowKey.isPressed) subir -= 1f;
-                if (k.sKey.isPressed || k.downArrowKey.isPressed) subir += 1f;
-                junta.distance = Mathf.Clamp(junta.distance + subir * velocidadCuerda * Time.deltaTime, longitudMinima, longitudMaxima);
-            }
+            float subir = -Controles.Vertical;      // arriba acorta la cuerda, abajo la alarga
+            junta.distance = Mathf.Clamp(junta.distance + subir * velocidadCuerda * Time.deltaTime, longitudMinima, longitudMaxima);
 
-            bool soltarX = k != null && k.xKey.wasReleasedThisFrame;
-            bool saltar = k != null && k.spaceKey.wasPressedThisFrame;
+            bool soltarX = Controles.LatigoSoltado;
+            bool saltar = Controles.SaltoGanchoPulsado;
             bool lejos = Vector2.Distance(Mano, actual.transform.position) > longitudMaxima * 1.6f;   // reapareció o se teletransportó
             if (saltar) Soltar(true);
             else if (soltarX || lejos || !jugando || !actual.Disponible) Soltar(false);

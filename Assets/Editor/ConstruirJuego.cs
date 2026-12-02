@@ -1373,6 +1373,8 @@ public static partial class ConstruirJuego
         gm.sonidoEnemigo = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/golpe.wav");
         gm.sonidoDanio = sonidos["danio"];
         gm.sonidoCheckpoint = sonidos["checkpoint"];
+        gm.musicaPersecucion = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Musica/musica_persecucion.wav");
+        gm.musicaJefe = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Musica/musica_jefe.wav");
         gm.vidasIniciales = 5;          // más vidas para poder vencer al Gran Supay
         gm.vidasMaximas = 6;
         gm.tiempoInvulnerable = 2f;
@@ -1641,6 +1643,7 @@ public static partial class ConstruirJuego
         hud.botonContinuar = BotonUI(final, "Boton_Continuar", new Vector2(-360, -120), "Continuar", gm.Continuar).gameObject;
         BotonUI(final, "Boton_Reintentar", new Vector2(0, -120), "Reintentar", gm.Reiniciar);
         BotonUI(final, "Boton_Menu", new Vector2(360, -120), "Mapa", gm.IrAlMenu);
+        hud.botonOpciones = BotonUI(final, "Boton_Opciones", new Vector2(720, -120), "Opciones", gm.AbrirOpciones).gameObject;
         final.gameObject.SetActive(false);
 
         // EventSystem para que los botones respondan al mouse

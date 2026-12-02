@@ -64,6 +64,12 @@ public class JefeUkuku : MonoBehaviour, IGolpeable, IJefe
 
     void Start()
     {
+        if (Ajustes.ModoFacil)      // modo fácil: menos vida, embiste más lento y queda aturdido más tiempo
+        {
+            vidaMaxima = Mathf.RoundToInt(vidaMaxima * 0.7f);
+            velocidadEmbestida *= 0.85f;
+            tiempoAturdido += 1f;
+        }
         vida = vidaMaxima;
         jugador = FindAnyObjectByType<MovimientoJugador>();
         camara = FindAnyObjectByType<CamaraSeguir>();

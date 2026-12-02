@@ -35,6 +35,7 @@ public class HUDJuego : MonoBehaviour
     public Text fraseFinal;
     public Text datoFinal;
     public GameObject botonContinuar;
+    public GameObject botonOpciones;
     public Image fondoFinal;
 
     [Header("Puntaje")]
@@ -122,10 +123,13 @@ public class HUDJuego : MonoBehaviour
 
         // Pausa, victoria o derrota
         bool final = gm.Pausado || gm.Ganado || gm.Perdido;
-        panelFinal.SetActive(final);
-        if (!final) return;
+        // Con las opciones de la pausa abiertas se oculta la tarjeta (para que un clic no active sus botones)
+        bool opciones = OpcionesPausa.Instance != null && OpcionesPausa.Instance.Abierta;
+        panelFinal.SetActive(final && !opciones);
+        if (!final || opciones) return;
 
         botonContinuar.SetActive(gm.Pausado || gm.Perdido);     // en Game Over: continuar desde la bandera
+        if (botonOpciones != null) botonOpciones.SetActive(gm.Pausado);
         CentrarBotones();
 
         // Al ganar el fondo es más claro para que se vea el confeti
@@ -171,7 +175,7 @@ public class HUDJuego : MonoBehaviour
             tituloFinal.text = "PAUSA";
             tituloFinal.color = Color.white;
             fraseFinal.text = "El sol espera a su guardián";
-            datoFinal.text = "ESC continuar   ·   R reiniciar   ·   M mapa";
+            datoFinal.text = "ESC continuar   ·   O opciones   ·   R reiniciar   ·   M mapa";
         }
     }
 

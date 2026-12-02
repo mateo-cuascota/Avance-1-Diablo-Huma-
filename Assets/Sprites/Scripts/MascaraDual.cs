@@ -51,8 +51,7 @@ public class MascaraDual : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale > 0f && Keyboard.current != null &&
-            Keyboard.current.cKey.wasPressedThisFrame && Time.time >= proximo)
+        if (Time.timeScale > 0f && Controles.MascaraPulsada && Time.time >= proximo)
             Cambiar();
 
         // El escenario anochece en la cara Killa (las copias del parallax existen después de Start)

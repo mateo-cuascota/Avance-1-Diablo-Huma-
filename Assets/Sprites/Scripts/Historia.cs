@@ -73,13 +73,9 @@ public class Historia : MonoBehaviour
         if ((int)letras != antes && sonidoLetra != null && (int)letras % 3 == 0)
             fuente.PlayOneShot(sonidoLetra, 0.15f * Ajustes.VolumenEfectos);
 
-        Keyboard k = Keyboard.current;
-        bool avanzar = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-        if (k != null)
-        {
-            avanzar |= k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame;
-            if (k.escapeKey.wasPressedThisFrame) { saliendo = true; return; }
-        }
+        // ESPACIO / ENTER / clic / botón A avanzan; ESC / Start saltan la historia
+        bool avanzar = Controles.Aceptar || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
+        if (Controles.PausaPulsada) { saliendo = true; return; }
 
         if (avanzar)
         {

@@ -59,6 +59,7 @@ public class JefeSupay : MonoBehaviour, IGolpeable, IJefe
         rb.bodyType = RigidbodyType2D.Kinematic;
         anim = GetComponentInChildren<Animator>();
         visual = anim != null ? anim.transform : transform;
+        if (Ajustes.ModoFacil) vidaMaxima = Mathf.Max(3, vidaMaxima - 2);      // modo fácil: menos vida
         Vida = vidaMaxima;
     }
 
@@ -284,7 +285,19 @@ public class JefeSupay : MonoBehaviour, IGolpeable, IJefe
         StopAllCoroutines();
         foreach (Collider2D c in GetComponentsInChildren<Collider2D>()) c.enabled = false;
         if (GameManager.Instance != null) GameManager.Instance.JefeDerrotado();
+        StartCoroutine(CamaraLenta());
         StartCoroutine(Explotar());
+    }
+
+    // Golpe final en cámara lenta, con la cámara acercándose al jefe (igual que al liberar al Ukuku)
+    IEnumerator CamaraLenta()
+    {
+        var camara = FindAnyObjectByType<CamaraSeguir>();
+        if (camara != null) camara.Enfocar(transform.position, 3.6f);
+        Time.timeScale = 0.3f;
+        yield return new WaitForSecondsRealtime(1.3f);
+        if (GameManager.Instance == null || GameManager.Instance.Jugando) Time.timeScale = 1f;
+        if (camara != null) camara.SoltarEnfoque();
     }
 
     // Varias explosiones seguidas, luego se desvanece y suelta un premio

@@ -29,5 +29,12 @@ public static class Ajustes
         set => Screen.fullScreen = value;
     }
 
+    // Modo fácil: todas las vidas al empezar, más tiempo de protección tras un golpe y jefes más débiles
+    public static bool ModoFacil
+    {
+        get => PlayerPrefs.GetInt("ModoFacil", 0) == 1;
+        set => PlayerPrefs.SetInt("ModoFacil", value ? 1 : 0);
+    }
+
     public static void Guardar() => PlayerPrefs.Save();
 }

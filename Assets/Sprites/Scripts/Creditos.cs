@@ -33,14 +33,15 @@ public class Creditos : MonoBehaviour
 
         Keyboard k = Keyboard.current;
         Mouse m = Mouse.current;
-        bool rapido = (k != null && k.spaceKey.isPressed) || (m != null && m.leftButton.isPressed);
+        Gamepad g = Gamepad.current;
+        bool rapido = (k != null && k.spaceKey.isPressed) || (m != null && m.leftButton.isPressed) || (g != null && g.buttonSouth.isPressed);
         contenido.anchoredPosition += Vector2.up * velocidad * (rapido ? 4f : 1f) * Time.deltaTime;
 
         // Termina cuando todo el texto pasó por arriba de la pantalla
         RectTransform canvas = (RectTransform)contenido.root;
         if (contenido.anchoredPosition.y > contenido.rect.height + canvas.rect.height) Salir();
 
-        if (k != null && (k.escapeKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame)) Salir();
+        if (Controles.Atras || (k != null && k.enterKey.wasPressedThisFrame) || (g != null && g.startButton.wasPressedThisFrame)) Salir();
     }
 
     void Salir()

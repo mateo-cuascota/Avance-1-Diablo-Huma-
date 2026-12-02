@@ -25,9 +25,7 @@ public class MenuPrincipal : MonoBehaviour
     private int seleccion;
     private bool mostrandoControles;
     private bool mostrandoOpciones;
-    private int filaOpcion;
-    private bool confirmarBorrado;
-    private string avisoOpciones = "";
+    private PanelAjustes panelAjustes;
     private string destino;
     private AudioSource fuenteMusica;
     private float fadeSalida = -1f;
@@ -44,6 +42,7 @@ public class MenuPrincipal : MonoBehaviour
     {
         Time.timeScale = 1f;
         fuente = gameObject.AddComponent<AudioSource>();
+        panelAjustes = new PanelAjustes(true, "", Sonar);
         mejorTiempo = PlayerPrefs.GetFloat(GameManager.ClaveRecord, -1f);
         if (musica != null)
         {
@@ -81,25 +80,21 @@ public class MenuPrincipal : MonoBehaviour
 
         if (fuenteMusica != null) fuenteMusica.volume = 0.4f * Ajustes.VolumenMusica;
 
-        Keyboard k = Keyboard.current;
-        if (k == null) return;
-
         if (mostrandoOpciones)
         {
-            TeclasOpciones(k);
+            if (panelAjustes.Teclas()) CerrarOpciones();
             return;
         }
 
         if (mostrandoControles)
         {
-            if (k.escapeKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)
-                mostrandoControles = false;
+            if (Controles.Atras || Controles.Aceptar) mostrandoControles = false;
             return;
         }
 
-        if (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame) Mover(-1);
-        if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) Mover(1);
-        if (k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) Elegir(seleccion);
+        if (Controles.ArribaPulsado) Mover(-1);
+        if (Controles.AbajoPulsado) Mover(1);
+        if (Controles.Aceptar) Elegir(seleccion);
     }
 
     void Mover(int d)
@@ -117,7 +112,7 @@ public class MenuPrincipal : MonoBehaviour
     {
         Sonar();
         if (i == 0) Ir(Progreso.HistoriaVista ? escenaMapa : escenaHistoria);
-        else if (i == 1) { mostrandoOpciones = true; filaOpcion = 0; confirmarBorrado = false; avisoOpciones = ""; }
+        else if (i == 1) { mostrandoOpciones = true; panelAjustes.Abrir(); }
         else if (i == 2) mostrandoControles = true;
         else if (i == 3) Ir(escenaCreditos);
         else
@@ -213,7 +208,7 @@ public class MenuPrincipal : MonoBehaviour
         }
         else if (mostrandoOpciones)
         {
-            PanelOpciones(w, h);
+            if (panelAjustes.Dibujar(w, h)) CerrarOpciones();
         }
         else
         {
@@ -254,124 +249,13 @@ public class MenuPrincipal : MonoBehaviour
             Rectangulo(new Rect(0, 0, w, h), new Color(0, 0, 0, fadeSalida));
     }
 
-    // ---------------- Opciones ----------------
-    // Filas: 0 música · 1 efectos · 2 pantalla completa · 3 borrar progreso · 4 volver
-
-    void TeclasOpciones(Keyboard k)
-    {
-        if (k.escapeKey.wasPressedThisFrame) { CerrarOpciones(); return; }
-        if (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame) { filaOpcion = (filaOpcion + 4) % 5; confirmarBorrado = false; Sonar(); }
-        if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) { filaOpcion = (filaOpcion + 1) % 5; confirmarBorrado = false; Sonar(); }
-
-        int dir = 0;
-        if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) dir = -1;
-        if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) dir = 1;
-        if (dir != 0)
-        {
-            if (filaOpcion == 0) Ajustes.VolumenMusica += dir * 0.1f;
-            else if (filaOpcion == 1) Ajustes.VolumenEfectos += dir * 0.1f;
-            else if (filaOpcion == 2) Ajustes.PantallaCompleta = !Ajustes.PantallaCompleta;
-            Sonar();
-        }
-
-        if (k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) ActivarOpcion(filaOpcion);
-    }
-
-    void ActivarOpcion(int fila)
-    {
-        filaOpcion = fila;
-        if (fila == 2) Ajustes.PantallaCompleta = !Ajustes.PantallaCompleta;
-        else if (fila == 3)
-        {
-            if (!confirmarBorrado) { confirmarBorrado = true; avisoOpciones = ""; }
-            else
-            {
-                Progreso.Borrar();
-                mejorTiempo = -1f;
-                confirmarBorrado = false;
-                avisoOpciones = "Progreso borrado";
-            }
-        }
-        else if (fila == 4) { CerrarOpciones(); return; }
-        Sonar();
-    }
+    // ---------------- Opciones (PanelAjustes, el mismo de la pausa) ----------------
 
     void CerrarOpciones()
     {
         Ajustes.Guardar();
         mostrandoOpciones = false;
-        Sonar();
-    }
-
-    void PanelOpciones(float w, float h)
-    {
-        Color dorado = new Color(1f, 0.82f, 0.2f);
-        int tt = Mathf.Max(14, (int)(h / 30f));
-        float fila = tt * 2.4f;
-
-        Rectangulo(new Rect(0, 0, w, h), new Color(0f, 0f, 0f, 0.6f));
-        float pw = Mathf.Min(w * 0.85f, tt * 34f);
-        float ph = tt * 4f + fila * 5f + tt * 3f;
-        Rect panel = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
-        Marco(panel, Mathf.Max(8f, h * 0.022f));
-        Texto(new Rect(panel.x, panel.y + tt * 0.8f, pw, tt * 1.8f), "OPCIONES", tt + 8, dorado);
-
-        Event e = Event.current;
-        bool clic = e.type == EventType.MouseDown || e.type == EventType.MouseDrag;
-        float margen = tt * 1.4f;
-        float y = panel.y + tt * 3.4f;
-        string[] nombres = { "Música", "Efectos", "Pantalla completa", "Borrar progreso", "Volver" };
-
-        for (int i = 0; i < 5; i++)
-        {
-            Rect r = new Rect(panel.x + margen, y, pw - margen * 2, fila - tt * 0.4f);
-            bool activo = filaOpcion == i;
-            Rectangulo(r, activo ? new Color(0.62f, 0.12f, 0.12f, 0.9f) : new Color(1f, 1f, 1f, 0.06f));
-            Rect etiqueta = new Rect(r.x + tt, r.y, r.width * 0.45f, r.height);
-
-            if (i <= 1)
-            {
-                // Barra de volumen: se ajusta con ← → o haciendo clic / arrastrando sobre ella
-                TextoIzquierda(etiqueta, nombres[i], tt, Color.white);
-                float valor = i == 0 ? Ajustes.VolumenMusica : Ajustes.VolumenEfectos;
-                Rect barra = new Rect(r.x + r.width * 0.45f, r.y + r.height * 0.35f, r.width * 0.4f, r.height * 0.3f);
-                Rectangulo(barra, new Color(0f, 0f, 0f, 0.6f));
-                Rectangulo(new Rect(barra.x, barra.y, barra.width * valor, barra.height), dorado);
-                Texto(new Rect(barra.xMax, r.y, r.width * 0.13f, r.height), Mathf.RoundToInt(valor * 100f) + "%", tt - 2, Color.white);
-                Rect zona = new Rect(barra.x - 6, r.y, barra.width + 12, r.height);
-                if (clic && zona.Contains(e.mousePosition))
-                {
-                    filaOpcion = i;
-                    float v = Mathf.Clamp01((e.mousePosition.x - barra.x) / barra.width);
-                    if (i == 0) Ajustes.VolumenMusica = v; else Ajustes.VolumenEfectos = v;
-                    e.Use();
-                }
-            }
-            else if (i == 2)
-            {
-                TextoIzquierda(etiqueta, nombres[i], tt, Color.white);
-                Texto(new Rect(r.x + r.width * 0.45f, r.y, r.width * 0.5f, r.height),
-                      Ajustes.PantallaCompleta ? "◄  SÍ  ►" : "◄  NO  ►", tt, dorado);
-            }
-            else
-            {
-                string txt = nombres[i];
-                if (i == 3 && confirmarBorrado) txt = "¿Seguro? Pulsa otra vez para borrar";
-                Texto(r, txt, tt, i == 3 ? new Color(1f, 0.55f, 0.5f) : Color.white);
-            }
-
-            if (e.type == EventType.MouseDown && r.Contains(e.mousePosition))
-            {
-                if (i >= 2) ActivarOpcion(i);
-                else filaOpcion = i;
-                e.Use();
-            }
-            y += fila;
-        }
-
-        string pie = avisoOpciones != "" ? avisoOpciones : "↑ ↓ elegir   ·   ← → cambiar   ·   ESC volver";
-        Texto(new Rect(panel.x, panel.yMax - tt * 2.2f, pw, tt * 1.5f), pie, tt - 3,
-              avisoOpciones != "" ? dorado : new Color(1f, 1f, 1f, 0.55f));
+        mejorTiempo = PlayerPrefs.GetFloat(GameManager.ClaveRecord, -1f);    // por si se borró el progreso
     }
 
     // ---------------- Estilo andino (EstiloAndino.cs) ----------------
@@ -391,7 +275,9 @@ public class MenuPrincipal : MonoBehaviour
             { "ESPACIO", "Saltar  ·  mantén = más alto" },
             { "X", "Latigazo sagrado" },
             { "C", "Girar la máscara (Inti / Killa)" },
-            { "ESC", "Pausa" }
+            { "X en el aire", "Gancho a una rama dorada" },
+            { "ESC", "Pausa  ·  O opciones" },
+            { "GAMEPAD", "A saltar · X látigo · Y máscara · Start pausa" }
         };
         int n = teclas.GetLength(0);
 

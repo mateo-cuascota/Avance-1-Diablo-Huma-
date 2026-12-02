@@ -78,6 +78,18 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Mejoras · Bloque 4: experiencia de juego
+- [ ] Nivel 2: suena la música propia del bosque (huayno con quena, charango y bombo)
+- [ ] Persecución: la música cambia con un fundido a la pista rápida; al terminar vuelve la del bosque
+- [ ] Gran Supay y Ukuku: suena la música del jefe (grave y solemne); al vencerlos vuelve la del nivel
+- [ ] Las pistas se repiten sin cortes ni saltos
+- [ ] Opciones (menú y pausa): fila "Dificultad" Normal / Fácil
+- [ ] Fácil: se empieza con todas las vidas, la protección tras un golpe dura más, el Gran Supay y el Ukuku tienen menos vida y la persecución es más suave
+- [ ] Pausa: botón "Opciones" (o tecla O) abre el panel; el volumen cambia al momento; ESC cierra el panel sin quitar la pausa
+- [ ] Al vencer al Gran Supay: cámara lenta y la cámara se acerca al jefe
+- [ ] Gamepad: stick o cruceta para moverse, A saltar, X látigo/gancho, Y máscara, Start pausa; también navega el menú, el mapa, la historia y las opciones
+- [ ] El panel de Controles del menú muestra el gancho y los botones del gamepad
+
 ### Mejoras · Bloque 3: historia completa
 - [ ] La primera vez que se entra al Nivel 2 desde el mapa aparece el prólogo (4 diapositivas, bosque marchito, Ukuku corrompido); las siguientes veces va directo al nivel
 - [ ] En el prólogo: ESPACIO avanza el texto y ESC lo salta; al terminar carga el Nivel 2

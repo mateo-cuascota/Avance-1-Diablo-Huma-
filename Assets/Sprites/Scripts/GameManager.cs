@@ -27,6 +27,8 @@ public class GameManager : MonoBehaviour
     public AudioClip sonidoEnemigo;
     public AudioClip sonidoDanio;
     public AudioClip sonidoCheckpoint;
+    public AudioClip musicaPersecucion;   // la música cambia según el momento (si falta, se acelera la de fondo)
+    public AudioClip musicaJefe;
 
     [Header("Partículas (Fase 1)")]
     public GameObject particulasInti;     // estallido dorado al recoger un Inti
@@ -113,14 +115,22 @@ public class GameManager : MonoBehaviour
             fuenteMusica = gameObject.AddComponent<AudioSource>();
             fuenteMusica.clip = musicaFondo;
             fuenteMusica.loop = true;
-            fuenteMusica.volume = 0.35f * Ajustes.VolumenMusica;
+            volumenMusica = 0.35f;
+            AplicarVolumenMusica();
             fuenteMusica.Play();
         }
+        if (GetComponent<OpcionesPausa>() == null) gameObject.AddComponent<OpcionesPausa>();
     }
 
     void Start()
     {
         totalMonedas = contenedorMonedas != null ? contenedorMonedas.childCount : 0;
+        // Modo fácil: empieza con todas las vidas y queda protegido más tiempo después de un golpe
+        if (Ajustes.ModoFacil)
+        {
+            vidasIniciales = vidasMaximas;
+            tiempoInvulnerable += 1f;
+        }
         vidas = vidasIniciales;
         jugador = FindAnyObjectByType<MovimientoJugador>();
         reaparicion = jugador != null ? jugador.GetComponent<ReaparicionJugador>() : null;
@@ -134,27 +144,33 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         if (estado == Estado.Jugando) tiempoJuego += Time.deltaTime;
+        AplicarVolumenMusica();
 
-        Keyboard k = Keyboard.current;
-        if (k == null) return;
+        // Con las opciones de la pausa abiertas, el panel maneja los controles
+        OpcionesPausa op = OpcionesPausa.Instance;
+        if (op != null && (op.Abierta || op.CuadroCierre == Time.frameCount)) return;
 
-        if (k.escapeKey.wasPressedThisFrame)
+        if (Controles.PausaPulsada)
         {
             if (estado == Estado.Jugando) Pausar(true);
             else if (estado == Estado.Pausado) Pausar(false);
         }
 
-        // Game Over: ENTER continúa desde la última bandera
-        if (estado == Estado.Perdido && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame))
-        {
-            ContinuarDesdeBandera();
-            return;
-        }
+        Keyboard k = Keyboard.current;
+        Gamepad g = Gamepad.current;
+
+        // Game Over: ENTER (o A) continúa desde la última bandera. Victoria: ENTER (o A) sigue al mapa o al final.
+        bool aceptar = (k != null && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame)) ||
+                       (g != null && g.buttonSouth.wasPressedThisFrame);
+        if (estado == Estado.Perdido && aceptar) { ContinuarDesdeBandera(); return; }
+        if (estado == Estado.Ganado && aceptar) { IrAlMenu(); return; }
 
         if (estado != Estado.Jugando)
         {
-            if (k.rKey.wasPressedThisFrame) Reiniciar();
-            if (k.mKey.wasPressedThisFrame) IrAlMenu();
+            if ((k != null && k.rKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame)) Reiniciar();
+            if ((k != null && k.mKey.wasPressedThisFrame) || (g != null && g.buttonEast.wasPressedThisFrame)) IrAlMenu();
+            if (estado == Estado.Pausado && ((k != null && k.oKey.wasPressedThisFrame) || (g != null && g.buttonNorth.wasPressedThisFrame)))
+                AbrirOpciones();
         }
     }
 
@@ -163,6 +179,44 @@ public class GameManager : MonoBehaviour
         estado = pausa ? Estado.Pausado : Estado.Jugando;
         Time.timeScale = pausa ? 0f : 1f;
         AudioListener.pause = pausa;
+    }
+
+    // Botón "Opciones" de la pausa (también la tecla O)
+    public void AbrirOpciones()
+    {
+        if (estado == Estado.Pausado && OpcionesPausa.Instance != null) OpcionesPausa.Instance.Abrir();
+    }
+
+    // --- Música: volumen según las opciones y cambio de pista según el momento ---
+
+    private float volumenMusica = 0.35f;
+    private float fundidoMusica = 1f;
+
+    void AplicarVolumenMusica()
+    {
+        if (fuenteMusica != null) fuenteMusica.volume = volumenMusica * fundidoMusica * Ajustes.VolumenMusica;
+    }
+
+    // Cambia de pista con un fundido corto (bosque → persecución → jefe → bosque)
+    void CambiarMusica(AudioClip clip, float tono, float volumen)
+    {
+        if (fuenteMusica == null) return;
+        StopCoroutine(nameof(CruzarMusica));
+        StartCoroutine(CruzarMusica(clip != null ? clip : musicaFondo, tono, volumen));
+    }
+
+    IEnumerator CruzarMusica(AudioClip clip, float tono, float volumen)
+    {
+        if (fuenteMusica.clip != clip)
+        {
+            for (float t = 0f; t < 0.35f; t += Time.unscaledDeltaTime) { fundidoMusica = 1f - t / 0.35f; yield return null; }
+            fuenteMusica.clip = clip;
+            fuenteMusica.Play();
+        }
+        fuenteMusica.pitch = tono;
+        volumenMusica = volumen;
+        for (float t = 0f; t < 0.35f; t += Time.unscaledDeltaTime) { fundidoMusica = t / 0.35f; yield return null; }
+        fundidoMusica = 1f;
     }
 
     // Botones del panel de pausa / final
@@ -255,14 +309,15 @@ public class GameManager : MonoBehaviour
     public void MusicaPersecucion(bool activa)
     {
         musicaRapida = activa;
-        if (fuenteMusica != null) fuenteMusica.pitch = activa ? 1.25f : 1f;
+        if (activa) CambiarMusica(musicaPersecucion, musicaPersecucion != null ? 1f : 1.25f, 0.4f);
+        else CambiarMusica(musicaFondo, 1f, 0.35f);
     }
 
     public void ProgresoMusica(float t)
     {
         if (fuenteMusica == null || musicaRapida || (jefe != null && jefe.Activo && !jefe.Muerto)) return;
         fuenteMusica.pitch = Mathf.Lerp(0.85f, 1f, t);
-        fuenteMusica.volume = Mathf.Lerp(0.18f, 0.35f, t) * Ajustes.VolumenMusica;
+        volumenMusica = Mathf.Lerp(0.18f, 0.35f, t);
     }
 
     public void RecogerMoneda(Vector3 posicion)
@@ -336,7 +391,8 @@ public class GameManager : MonoBehaviour
     {
         jefe = j;
         musicaRapida = false;
-        if (fuenteMusica != null) fuenteMusica.pitch = 1.18f;   // la música se acelera en la pelea
+        // Música del jefe (si no hay, la de fondo más rápida)
+        CambiarMusica(musicaJefe, musicaJefe != null ? 1f : 1.18f, 0.42f);
         string titulo = j is JefeSupay ? "¡EL GRAN SUPAY DESPIERTA!" : "¡" + j.Nombre + " TE ENFRENTA!";
         RestaurarVidas(titulo + "  ·  Vidas recuperadas");   // entra a la pelea con todas las vidas
     }
@@ -347,7 +403,7 @@ public class GameManager : MonoBehaviour
         jefeDerrotado = true;
         enemigosDerrotados++;
         if (jefe != null) SumarPuntos(500, jefe.Posicion);
-        if (fuenteMusica != null) fuenteMusica.pitch = 1f;
+        CambiarMusica(musicaFondo, 1f, 0.35f);
         ReproducirSonido(sonidoVictoria);
         MostrarMensaje(MetaAbierta
             ? logro + " La meta está abierta"
@@ -448,7 +504,7 @@ public class GameManager : MonoBehaviour
         if (fuenteMusica != null)
         {
             fuenteMusica.pitch = 1.05f;
-            fuenteMusica.volume = 0.55f * Ajustes.VolumenMusica;
+            volumenMusica = 0.55f;
         }
         CelebracionVictoria fiesta = GetComponent<CelebracionVictoria>();
         if (fiesta != null) fiesta.Iniciar(jugador);

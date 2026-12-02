@@ -118,25 +118,19 @@ public class MovimientoJugador : MonoBehaviour
 
         movimiento = 0f;
         bool atacar = false;
-        Keyboard k = Keyboard.current;
-
         // Sin control durante la entrada del jefe y la celebración final
         bool sinControl = Time.unscaledTime < finCinematica ||
                           (GameManager.Instance != null && !GameManager.Instance.Jugando);
 
-        if (k != null && !sinControl)
+        if (!sinControl)
         {
-            if (k.aKey.isPressed || k.leftArrowKey.isPressed) movimiento -= 1f;
-            if (k.dKey.isPressed || k.rightArrowKey.isPressed) movimiento += 1f;
-
-            if (k.spaceKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame)
-                ultimoSalto = Time.time;
-
-            if (k.spaceKey.wasReleasedThisFrame || k.wKey.wasReleasedThisFrame || k.upArrowKey.wasReleasedThisFrame)
-                soltoSalto = true;
+            // Teclado o gamepad (Controles.cs)
+            movimiento = Controles.Horizontal;
+            if (Controles.SaltoPulsado) ultimoSalto = Time.time;
+            if (Controles.SaltoSoltado) soltoSalto = true;
 
             // X en el aire cerca de una rama: se engancha en vez de dar un latigazo
-            if (k.xKey.wasPressedThisFrame)
+            if (Controles.LatigoPulsado)
             {
                 if (gancho != null && gancho.IntentarEnganchar()) proximoLatigo = Time.time + enfriamientoLatigo;
                 else if (Time.time >= proximoLatigo) atacar = true;

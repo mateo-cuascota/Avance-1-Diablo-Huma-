@@ -55,6 +55,13 @@ public class Persecucion : MonoBehaviour
 
     void Start()
     {
+        if (Ajustes.ModoFacil)      // modo fácil: el oso corre un poco menos y hay menos obstáculos
+        {
+            velocidadNormal *= 0.88f;
+            velocidadAlcance *= 0.9f;
+            cadaCuantoArbol *= 1.3f;
+            cadaCuantoGolpe *= 1.3f;
+        }
         jugador = FindAnyObjectByType<MovimientoJugador>();
         camara = FindAnyObjectByType<CamaraSeguir>();
         if (camara != null) adelantoOriginal = camara.adelanto;

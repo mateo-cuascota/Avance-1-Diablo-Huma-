@@ -250,7 +250,9 @@ public static partial class ConstruirJuego
         gm.contenedorMonedas = monedas;
         gm.nombreNivel = "NIVEL 2 · El Bosque de Ukuku";
         gm.numeroNivel = 2;
-        gm.exigirTodosLosInti = false;     // nivel largo: si faltan Inti, la meta abre igual y solo se pierde esa estrella
+        gm.exigirTodosLosInti = false;
+        var musicaBosque = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Musica/musica_bosque.wav");
+        if (musicaBosque != null) gm.musicaFondo = musicaBosque;     // el bosque tiene su propia música     // nivel largo: si faltan Inti, la meta abre igual y solo se pierde esa estrella
         gm.tiempoEstrella = 420f;          // 7 minutos (bosque + persecución + combate)
         gm.escenaMenu = "Mapa";
         gm.hud = null;

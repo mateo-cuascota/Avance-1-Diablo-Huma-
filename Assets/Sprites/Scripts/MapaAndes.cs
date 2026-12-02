@@ -115,15 +115,14 @@ public class MapaAndes : MonoBehaviour
         ActualizarInterfaz();
         if (cargando || animando) return;
 
+        // Teclado o gamepad (Controles.cs); H o el botón Y para ver la historia
+        if (Controles.DerechaPulsado) Seleccionar(seleccion + 1);
+        if (Controles.IzquierdaPulsado) Seleccionar(seleccion - 1);
+        if (Controles.Aceptar) Jugar();
+        if (Controles.Atras) Volver();
         Keyboard k = Keyboard.current;
-        if (k != null)
-        {
-            if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) Seleccionar(seleccion + 1);
-            if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) Seleccionar(seleccion - 1);
-            if (k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) Jugar();
-            if (k.escapeKey.wasPressedThisFrame) Volver();
-            if (k.hKey.wasPressedThisFrame) VerHistoria();
-        }
+        Gamepad g = Gamepad.current;
+        if ((k != null && k.hKey.wasPressedThisFrame) || (g != null && g.buttonNorth.wasPressedThisFrame)) VerHistoria();
 
         // Clic sobre un nivel: la primera vez lo elige, la segunda entra
         Mouse m = Mouse.current;
