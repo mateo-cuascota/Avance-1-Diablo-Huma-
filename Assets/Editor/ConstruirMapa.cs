@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -103,16 +104,53 @@ public static partial class ConstruirJuego
     // Escena: Mapa de los Andes
     // =====================================================================
 
+    const string CarpetaMapa = "Assets/Sprites/Mapa";
+
+    static Sprite SpriteMapa(string nombre, float ppu, Vector2 pivote, bool repetir = false)
+    {
+        string ruta = CarpetaMapa + "/" + nombre + ".png";
+        if (!File.Exists(ruta)) return null;
+        AssetDatabase.ImportAsset(ruta, ImportAssetOptions.ForceUpdate);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(ruta);
+        imp.textureType = TextureImporterType.Sprite;
+        imp.spriteImportMode = SpriteImportMode.Single;
+        imp.spritePixelsPerUnit = ppu;
+        imp.alphaIsTransparency = true;
+        imp.mipmapEnabled = false;
+        imp.textureCompression = TextureImporterCompression.Uncompressed;
+        imp.wrapMode = repetir ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+        imp.maxTextureSize = 2048;
+        var ajustes = new TextureImporterSettings();
+        imp.ReadTextureSettings(ajustes);
+        ajustes.spriteAlignment = (int)SpriteAlignment.Custom;
+        ajustes.spritePivot = pivote;
+        ajustes.spriteMeshType = SpriteMeshType.FullRect;
+        imp.SetTextureSettings(ajustes);
+        imp.SaveAndReimport();
+        Sprite sp = AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
+        sprites[nombre] = sp;
+        return sp;
+    }
+
+    // Mapa de los Andes ilustrado: la montaña del Inti (Nivel 1) y el valle del bosque (Nivel 2)
+    // unidos por un sendero. El dibujo (Assets/Sprites/Mapa/Mapa_Andes.png) ocupa toda la cámara
+    // y el sendero del juego sigue la misma curva que el camino de tierra del dibujo.
     static void CrearMapa()
     {
         NuevaEscenaConCamara();
         var escena = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+        Sprite arte = SpriteMapa("Mapa_Andes", 108f, Centro);          // 1920 x 1080 px = 17.8 x 10 unidades
+        SpriteMapa("Medallon_Inti", 200f, Centro);
+        SpriteMapa("Medallon_Bosque", 200f, Centro);
+        SpriteMapa("Franja_Andina", 100f, Centro, true);
+
         var camGO = GameObject.Find("Main Camera");
         var cam = camGO.GetComponent<Camera>();
         cam.orthographicSize = 5f;
-        camGO.transform.position = new Vector3(0f, 0.5f, -10f);
+        cam.backgroundColor = new Color(0.12f, 0.08f, 0.06f);
+        camGO.transform.position = new Vector3(0f, 0f, -10f);
         cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
 
         // Luz y post-procesado (el mismo perfil del Nivel 1)
@@ -128,21 +166,20 @@ public static partial class ConstruirJuego
             vol.sharedProfile = perfil;
         }
 
-        // Fondo: las mismas capas de los Andes del Nivel 1 (las nubes avanzan solas)
-        Transform fondo = new GameObject("Fondo_Parallax").transform;
-        CapaMapa(fondo, "Capa_Cielo", sprites["Cielo"], new Vector3(0f, 1.5f, 0f), 1.25f, 0f, -50);
-        CapaMapa(fondo, "Capa_Nubes", sprites["Nubes"], new Vector3(0f, 4.2f, 0f), 1f, 0.35f, -45);
-        CapaMapa(fondo, "Capa_Colinas", sprites["Colinas"], new Vector3(0f, -4.4f, 0f), 1f, 0f, -40);
-        CapaMapa(fondo, "Capa_PrimerPlano", sprites["PrimerPlano"], new Vector3(0f, -5.6f, 0f), 1f, 0f, -5);
+        // Fondo ilustrado
+        var fondo = new GameObject("Mapa_Ilustrado");
+        var srF = fondo.AddComponent<SpriteRenderer>();
+        srF.sprite = arte;
+        srF.sortingOrder = -50;
 
-        GameObject condor = Instanciar("Condor", null, -3f, 3.4f);
+        GameObject condor = Instanciar("Condor", null, 1f, 3.6f);
         condor.GetComponent<SpriteRenderer>().sortingOrder = -42;
         var cd = condor.GetComponent<CondorDecorativo>();
-        cd.xMin = -14f;
-        cd.xMax = 14f;
+        cd.xMin = -11f;
+        cd.xMax = 11f;
 
-        // Sendero curvo entre los niveles
-        Vector2 a = V(-5.5f, -2f), b = V(5.5f, -1.6f), control = V(0f, 0.7f);
+        // Sendero: la misma curva del camino de tierra dibujado (de px a unidades: (px - 960) / 108, (540 - py) / 108)
+        Vector2 a = V(-3.33f, 0.65f), control = V(-1.11f, -1.67f), b = V(4.35f, -1.39f);
         const int puntos = 13;
         Transform sendero = new GameObject("Sendero").transform;
         var ruta = new Transform[puntos];
@@ -156,17 +193,17 @@ public static partial class ConstruirJuego
             float t = i / (float)(puntos - 1);
             Vector2 p = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * control + t * t * b;
             if (i == 0)
-                ruta[i] = NodoMapa(mapa, 0, "Nivel_1", p, inti, 1.3f, new Color(1f, 0.8f, 0.3f),
+                ruta[i] = NodoMapa(mapa, 0, "Nivel_1", p, sprites["Medallon_Inti"], inti, 0.85f, new Color(1f, 0.8f, 0.3f),
                                    "LAS CUMBRES DEL INTI", "Recupera los 15 Inti, devuelve el color a los Andes y vence al Gran Supay.");
             else if (i == puntos - 1)
-                ruta[i] = NodoMapa(mapa, 1, "Nivel_2", p, sprites["Mapa_Bosque"], 1.8f, new Color(0.6f, 1f, 0.5f),
-                                   "EL BOSQUE DE UKUKU", "El oso guardián del bosque fue corrompido por el Supay. Libéralo con tu látigo y tu máscara.");
+                ruta[i] = NodoMapa(mapa, 1, "Nivel_2", p, sprites["Medallon_Bosque"], sprites["Mapa_Bosque"], 0.8f, new Color(0.6f, 1f, 0.5f),
+                                   "EL BOSQUE DE UKUKU", "El oso guardián fue corrompido por el Supay. Escapa de él y libéralo con tu látigo y tu máscara.");
             else
             {
                 var punto = new GameObject("Punto_" + i);
                 punto.transform.SetParent(sendero, false);
                 punto.transform.position = p;
-                punto.transform.localScale = Vector3.one * 0.32f;
+                punto.transform.localScale = Vector3.one * 0.28f;
                 var sr = punto.AddComponent<SpriteRenderer>();
                 sr.sprite = sprites["Chispa"];
                 sr.sortingOrder = 2;
@@ -183,6 +220,7 @@ public static partial class ConstruirJuego
         var srM = marcador.AddComponent<SpriteRenderer>();
         srM.sprite = sprites.ContainsKey("DH_Mapa") ? sprites["DH_Mapa"] : null;
         srM.sortingOrder = 6;
+        marcador.transform.localScale = Vector3.one * 0.85f;
         mapa.marcador = marcador.transform;
 
         // Sonidos y efectos
@@ -222,9 +260,9 @@ public static partial class ConstruirJuego
         sr.sortingOrder = orden;
     }
 
-    // Nivel del mapa: pedestal donde se para el Diablo Huma, ícono flotando arriba, luz y candado
-    static Transform NodoMapa(MapaAndes mapa, int i, string nombre, Vector2 pos, Sprite icono, float alto, Color colorLuz,
-                              string titulo, string descripcion)
+    // Nivel del mapa: pedestal donde se para el Diablo Huma y, encima, un medallón dorado con su símbolo
+    static Transform NodoMapa(MapaAndes mapa, int i, string nombre, Vector2 pos, Sprite medallon, Sprite simbolo, float alto,
+                              Color colorLuz, string titulo, string descripcion)
     {
         var nodo = new GameObject(nombre);
         nodo.transform.position = pos;
@@ -235,39 +273,79 @@ public static partial class ConstruirJuego
         srP.sprite = sprites["Mapa_Pedestal"];
         srP.sortingOrder = 1;
 
-        var ic = new GameObject("Icono");
-        ic.transform.SetParent(nodo.transform, false);
-        ic.transform.localPosition = new Vector3(0f, 2.7f, 0f);
-        var srI = ic.AddComponent<SpriteRenderer>();
-        srI.sprite = icono;
-        srI.sortingOrder = 3;
-        if (icono != null) ic.transform.localScale = Vector3.one * (alto / icono.bounds.size.y);
+        // El medallón es lo que flota y late (MapaAndes lo anima); el símbolo va dentro
+        var med = new GameObject("Medallon");
+        med.transform.SetParent(nodo.transform, false);
+        med.transform.localPosition = new Vector3(0f, 2.2f, 0f);
+        var srMed = med.AddComponent<SpriteRenderer>();
+        srMed.sprite = medallon;
+        srMed.sortingOrder = 3;
+
+        var sim = new GameObject("Simbolo");
+        sim.transform.SetParent(med.transform, false);
+        var srS = sim.AddComponent<SpriteRenderer>();
+        srS.sprite = simbolo;
+        srS.sortingOrder = 4;
+        if (simbolo != null)
+        {
+            sim.transform.localScale = Vector3.one * (alto / simbolo.bounds.size.y);
+            sim.transform.localPosition = new Vector3(0f, -simbolo.bounds.center.y * sim.transform.localScale.y, 0f);
+        }
 
         var l = new GameObject("Luz").AddComponent<Light2D>();
         l.transform.SetParent(nodo.transform, false);
-        l.transform.localPosition = new Vector3(0f, 2.7f, 0f);
+        l.transform.localPosition = new Vector3(0f, 2.2f, 0f);
         l.lightType = Light2D.LightType.Point;
         l.color = colorLuz;
-        l.intensity = 0.9f;
-        l.pointLightOuterRadius = 2.6f;
-        l.pointLightInnerRadius = 0.4f;
+        l.intensity = 0.8f;
+        l.pointLightOuterRadius = 2.2f;
+        l.pointLightInnerRadius = 0.5f;
         PulidoVisual.CapasDeOrden(l);
         l.gameObject.AddComponent<LuzParpadeo>().variacion = 0.15f;
 
         var cand = new GameObject("Candado");
         cand.transform.SetParent(nodo.transform, false);
-        cand.transform.localPosition = new Vector3(0f, 2.5f, 0f);
-        cand.AddComponent<SpriteRenderer>().sortingOrder = 5;
+        cand.transform.localPosition = new Vector3(0f, 2.1f, 0f);
+        cand.AddComponent<SpriteRenderer>().sortingOrder = 6;
         cand.GetComponent<SpriteRenderer>().sprite = sprites["Mapa_Candado"];
 
         mapa.nodos[i] = new MapaAndes.Nodo
         {
             nombre = titulo,
             descripcion = descripcion,
-            icono = srI,
+            icono = srMed,
             candado = cand,
         };
         return nodo.transform;
+    }
+
+    // Panel de la interfaz con el mismo marco andino del menú: fondo oscuro, franjas tejidas y líneas doradas
+    static RectTransform MarcoUI(Transform padre, string nombre, Vector2 ancla, Vector2 pivote, Vector2 pos, Vector2 tam)
+    {
+        var rt = UI(nombre, padre, ancla, ancla, pivote, pos, tam);
+        var fondo = rt.gameObject.AddComponent<Image>();
+        fondo.color = new Color(0.06f, 0.03f, 0.08f, 0.88f);
+        fondo.raycastTarget = false;
+        FranjaUI(rt, "Franja_Arriba", true, 22f);
+        FranjaUI(rt, "Franja_Abajo", false, 22f);
+        return rt;
+    }
+
+    static void FranjaUI(RectTransform padre, string nombre, bool arriba, float alto)
+    {
+        float y = arriba ? 1f : 0f;
+        var r = UI(nombre, padre, new Vector2(0f, y), new Vector2(1f, y), new Vector2(0.5f, y), Vector2.zero, new Vector2(0f, alto));
+        var img = r.gameObject.AddComponent<Image>();
+        img.sprite = sprites["Franja_Andina"];
+        img.type = Image.Type.Tiled;
+        img.pixelsPerUnitMultiplier = sprites["Franja_Andina"].rect.height / alto;
+        img.raycastTarget = false;
+
+        var linea = UI(nombre + "_Oro", padre, new Vector2(0f, y), new Vector2(1f, y), new Vector2(0.5f, y),
+                       new Vector2(0f, arriba ? -alto : alto), new Vector2(0f, 3f));
+        var imgL = linea.gameObject.AddComponent<Image>();
+        imgL.color = new Color(1f, 0.82f, 0.2f);
+        imgL.raycastTarget = false;
     }
 
     static void InterfazMapa(MapaAndes mapa)
@@ -285,24 +363,25 @@ public static partial class ConstruirJuego
         Transform c = raiz.transform;
 
         Vector2 arriba = new Vector2(0.5f, 1f), arribaDer = new Vector2(1f, 1f), abajo = new Vector2(0.5f, 0f), centro = Centro;
+        Vector2 arribaIzq = new Vector2(0f, 1f);
 
-        TextoUI(c, "Titulo", arriba, new Vector2(0, -30), new Vector2(1200, 90), 70, dorado, TextAnchor.MiddleCenter, "MAPA DE LOS ANDES");
+        // Título en un cartel andino
+        var cartel = MarcoUI(c, "Cartel_Titulo", arriba, arriba, new Vector2(0, -18), new Vector2(760, 120));
+        TextoUI(cartel, "Titulo", centro, Vector2.zero, new Vector2(740, 80), 58, dorado, TextAnchor.MiddleCenter, "MAPA DE LOS ANDES");
 
         // Estrellas totales (arriba a la derecha)
-        ImagenUI(c, "Icono_Estrellas", arribaDer, new Vector2(-230, -40), new Vector2(70, 70), sprites["Estrella"], Color.white);
-        mapa.textoTotal = TextoUI(c, "Texto_Estrellas", arribaDer, new Vector2(-40, -40), new Vector2(180, 70), 46, dorado, TextAnchor.MiddleRight, "0 / 6");
+        ImagenUI(c, "Icono_Estrellas", arribaDer, new Vector2(-230, -50), new Vector2(70, 70), sprites["Estrella"], Color.white);
+        mapa.textoTotal = TextoUI(c, "Texto_Estrellas", arribaDer, new Vector2(-40, -50), new Vector2(180, 70), 46, dorado, TextAnchor.MiddleRight, "0 / 6");
 
-        // Panel con los datos del nivel elegido
-        var panel = ImagenUI(c, "Panel_Nivel", abajo, new Vector2(-150, 70), new Vector2(1100, 260), null, new Color(0.05f, 0.02f, 0.08f, 0.8f));
-        Transform tp = panel.transform;
-        Vector2 arribaIzq = new Vector2(0f, 1f);
-        mapa.textoNombre = TextoUI(tp, "Texto_Nombre", arribaIzq, new Vector2(30, -14), new Vector2(800, 60), 44, dorado, TextAnchor.MiddleLeft, "NIVEL 1");
-        mapa.textoEstado = TextoUI(tp, "Texto_Estado", new Vector2(1f, 1f), new Vector2(-30, -14), new Vector2(300, 60), 34, Color.white, TextAnchor.MiddleRight, "");
-        mapa.textoDescripcion = TextoUI(tp, "Texto_Descripcion", arribaIzq, new Vector2(30, -78), new Vector2(1040, 90), 30, Color.white, TextAnchor.UpperLeft, "");
+        // Ficha del nivel elegido: abajo a la izquierda, sin tapar el sendero
+        var ficha = MarcoUI(c, "Ficha_Nivel", Vector2.zero, Vector2.zero, new Vector2(40, 70), new Vector2(900, 290));
+        mapa.textoNombre = TextoUI(ficha, "Texto_Nombre", arribaIzq, new Vector2(30, -36), new Vector2(620, 56), 38, dorado, TextAnchor.MiddleLeft, "NIVEL 1");
+        mapa.textoEstado = TextoUI(ficha, "Texto_Estado", new Vector2(1f, 1f), new Vector2(-30, -36), new Vector2(230, 56), 30, Color.white, TextAnchor.MiddleRight, "");
+        mapa.textoDescripcion = TextoUI(ficha, "Texto_Descripcion", arribaIzq, new Vector2(30, -96), new Vector2(840, 90), 26, Color.white, TextAnchor.UpperLeft, "");
         mapa.estrellas = new Image[3];
         for (int i = 0; i < 3; i++)
-            mapa.estrellas[i] = ImagenUI(tp, "Estrella_" + (i + 1), Vector2.zero, new Vector2(30 + i * 74, 22), new Vector2(66, 66), sprites["Estrella_Vacia"], Color.white);
-        mapa.textoTiempo = TextoUI(tp, "Texto_Tiempo", Vector2.zero, new Vector2(270, 22), new Vector2(500, 66), 32, Color.white, TextAnchor.MiddleLeft, "");
+            mapa.estrellas[i] = ImagenUI(ficha, "Estrella_" + (i + 1), Vector2.zero, new Vector2(30 + i * 70, 36), new Vector2(60, 60), sprites["Estrella_Vacia"], Color.white);
+        mapa.textoTiempo = TextoUI(ficha, "Texto_Tiempo", Vector2.zero, new Vector2(250, 36), new Vector2(600, 60), 28, Color.white, TextAnchor.MiddleLeft, "");
         mapa.estrellaGanada = sprites["Estrella"];
         mapa.estrellaVacia = sprites["Estrella_Vacia"];
 
@@ -312,8 +391,8 @@ public static partial class ConstruirJuego
         BotonUI(botones, "Boton_Menu", new Vector2(0, -55), "Menú", mapa.Volver);
 
         // Aviso (bloqueado, próximamente, nuevo camino...) y ayuda de teclas
-        mapa.textoAviso = TextoUI(c, "Texto_Aviso", centro, new Vector2(0, 330), new Vector2(1600, 70), 42, dorado, TextAnchor.MiddleCenter, "");
-        TextoUI(c, "Texto_Ayuda", abajo, new Vector2(0, 18), new Vector2(1600, 40), 26, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleCenter,
+        mapa.textoAviso = TextoUI(c, "Texto_Aviso", centro, new Vector2(0, 300), new Vector2(1600, 70), 40, dorado, TextAnchor.MiddleCenter, "");
+        TextoUI(c, "Texto_Ayuda", abajo, new Vector2(0, 18), new Vector2(1600, 40), 24, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter,
                 "← →  elegir nivel     ·     ENTER  jugar     ·     H  ver la historia     ·     ESC  menú");
     }
 
@@ -373,6 +452,9 @@ public static partial class ConstruirJuego
         EditorSceneManager.SaveScene(escena, RutaCreditos);
     }
 
+    // Los tres participantes del proyecto (aparecen en cada sección de los créditos)
+    const string Equipo = "Mateo Cuascota\nJulian Gordon\nMiguel Zambrano";
+
     static string TextoCreditos()
     {
         const string oro = "<color=#FFD23F>";
@@ -381,17 +463,19 @@ public static partial class ConstruirJuego
             "<size=96>" + oro + "DIABLO HUMA" + fin + "</size>\n" +
             "<size=52>Guardián de los Andes</size>\n\n\n\n" +
             oro + "UN JUEGO DE" + fin + "\n" +
-            "Mateo Cuascota\n" +
-            "[Nombre de tu compañero de equipo]\n\n\n" +
+            Equipo + "\n\n\n" +
             oro + "IDEA Y DISEÑO DEL JUEGO" + fin + "\n" +
-            "[Nombres]\n\n" +
+            Equipo + "\n\n" +
             oro + "PROGRAMACIÓN" + fin + "\n" +
-            "[Nombres]\n\n" +
+            Equipo + "\n\n" +
             oro + "ARTE Y PERSONAJES" + fin + "\n" +
-            "[Nombres]\n" +
-            "Escenarios, Supay y efectos dibujados por código\n\n" +
+            Equipo + "\n" +
+            "Diseño del Ukuku por el equipo  ·  Escenarios, Supay y efectos dibujados por código\n\n" +
             oro + "MÚSICA Y SONIDOS" + fin + "\n" +
-            "Sonidos sintetizados por código\n\n\n" +
+            Equipo + "\n" +
+            "Sonidos sintetizados por código\n\n" +
+            oro + "PRUEBAS Y DEPURACIÓN" + fin + "\n" +
+            Equipo + "\n\n\n" +
             oro + "INSPIRACIÓN" + fin + "\n" +
             "El Diablo Huma (Aya Huma), danzante del Inti Raymi\n" +
             "de los Andes ecuatorianos, cuya máscara de dos caras\n" +
@@ -399,8 +483,8 @@ public static partial class ConstruirJuego
             oro + "HECHO CON" + fin + "\n" +
             "Unity 6  ·  URP 2D  ·  Input System\n\n\n" +
             oro + "ASIGNATURA" + fin + "\n" +
-            "[Nombre de la materia]\n" +
-            "Docente: [Nombre del docente]\n\n\n\n" +
+            "Desarrollo de Videojuegos\n" +
+            "Docente: Ing. Patricio Andrés León\n\n\n\n" +
             "<size=60>" + oro + "¡Gracias por jugar!" + fin + "</size>\n\n" +
             "Que el Inti nunca se apague";
     }

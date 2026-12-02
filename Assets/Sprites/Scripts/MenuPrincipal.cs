@@ -151,45 +151,61 @@ public class MenuPrincipal : MonoBehaviour
         float w = Screen.width, h = Screen.height;
         float t = Time.time;
 
-        // Fondo con paneo lento
+        // Fondo con paneo lento y un velo para que se lea el texto
         if (fondo != null)
         {
             float pan = (Mathf.Sin(t * 0.08f) + 1f) * 0.08f;
             GUI.DrawTextureWithTexCoords(new Rect(0, 0, w, h), fondo, new Rect(pan, 0.05f, 0.8f, 0.9f));
         }
-        Rectangulo(new Rect(0, 0, w, h), new Color(0.08f, 0.02f, 0.12f, 0.55f));
-        Rectangulo(new Rect(0, h * 0.62f, w, h * 0.38f), new Color(0f, 0f, 0f, 0.35f));
+        Rectangulo(new Rect(0, 0, w, h), new Color(0.08f, 0.02f, 0.12f, 0.45f));
 
         // Brasas doradas que caen
         foreach (Vector2 b in brasas)
             Rectangulo(new Rect(b.x * w, (1f - b.y) * h, 4, 4), new Color(1f, 0.75f, 0.2f, 0.8f));
 
-        // Personajes
+        // Personajes: el Diablo Huma a la derecha y el Supay acechando arriba (nada encima del panel)
         if (diabloHuma != null)
         {
-            float alto = h * 0.62f;
+            float alto = h * 0.68f;
             float ancho = alto * diabloHuma.width / diabloHuma.height;
-            GUI.DrawTexture(new Rect(w * 0.70f - ancho / 2, h * 0.33f + Mathf.Sin(t * 1.5f) * 6f, ancho, alto), diabloHuma);
+            GUI.DrawTexture(new Rect(w * 0.72f - ancho / 2, h * 0.26f + Mathf.Sin(t * 1.5f) * 6f, ancho, alto), diabloHuma);
         }
         if (supay != null)
         {
-            float s = h * 0.2f;
-            GUI.DrawTexture(new Rect(w * 0.12f, h * 0.55f + Mathf.Sin(t * 2.2f) * 12f, s, s), supay);
+            float s = h * 0.15f;
+            Color antes = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, 0.85f);
+            GUI.DrawTexture(new Rect(w * 0.88f - s / 2, h * 0.06f + Mathf.Sin(t * 2.2f) * 10f, s, s), supay);
+            GUI.color = antes;
         }
 
-        // Título
-        int tam = Mathf.Max(20, (int)(h / 9f));
+        // ---- Panel izquierdo con marco andino: título, progreso y botones, cada cosa en su espacio ----
+        float pw = Mathf.Min(w * 0.42f, h * 0.95f);
+        Rect panel = new Rect(w * 0.05f, h * 0.05f, pw, h * 0.9f);
+        float franja = Mathf.Max(8f, h * 0.022f);
+        Marco(panel, franja);
+
+        int tam = Mathf.Max(20, (int)Mathf.Min(h / 10f, pw / 7f));
+        float y = panel.y + franja + h * 0.025f;
+
         if (inti != null)
         {
-            float s = tam * 1.4f;
+            float s = tam * 1.05f;
             float giro = Mathf.Abs(Mathf.Cos(t * 1.8f));
-            GUI.DrawTexture(new Rect(w * 0.3f - s * giro / 2, h * 0.04f, s * giro, s), inti);
+            GUI.DrawTexture(new Rect(panel.center.x - s * giro / 2, y, s * giro, s), inti);
+            y += s * 0.95f;
         }
-        Texto(new Rect(0, h * 0.10f, w * 0.6f, tam * 1.6f), "DIABLO HUMA", tam, new Color(1f, 0.82f, 0.2f));
-        Texto(new Rect(0, h * 0.10f + tam * 1.4f, w * 0.6f, tam), "Guardián de los Andes", tam / 2, Color.white);
+        Texto(new Rect(panel.x, y, pw, tam * 1.3f), "DIABLO HUMA", tam, new Color(1f, 0.82f, 0.2f));
+        y += tam * 1.2f;
+        Texto(new Rect(panel.x, y, pw, tam * 0.7f), "Guardián de los Andes", tam / 2, Color.white);
+        y += tam * 0.75f;
+
         string progreso = "Estrellas  " + Progreso.EstrellasTotales + " / " + (Progreso.TotalNiveles * 3);
         if (mejorTiempo >= 0f) progreso += "     ·     Mejor tiempo  " + GameManager.Formato(mejorTiempo);
-        Texto(new Rect(0, h * 0.10f + tam * 2.3f, w * 0.6f, tam * 0.6f), progreso, Mathf.Max(14, tam / 3), new Color(1f, 0.82f, 0.2f));
+        Texto(new Rect(panel.x, y, pw, tam * 0.5f), progreso, Mathf.Max(13, tam / 3), new Color(1f, 0.82f, 0.2f));
+        y += tam * 0.62f;
+        Rectangulo(new Rect(panel.x + pw * 0.15f, y, pw * 0.7f, 2), new Color(1f, 0.82f, 0.2f, 0.5f));
+        y += tam * 0.3f;
 
         if (mostrandoControles)
         {
@@ -201,28 +217,36 @@ public class MenuPrincipal : MonoBehaviour
         }
         else
         {
-            // Botones
-            int tb = Mathf.Max(15, (int)(tam * 0.45f));
+            // Botones repartidos en el espacio que queda dentro del panel
+            float ayuda = Mathf.Max(14f, tam * 0.45f);
+            float disponible = panel.yMax - franja - ayuda - h * 0.02f - y;
+            float paso = disponible / opciones.Length;
+            float alto = Mathf.Min(paso * 0.78f, tam * 0.9f);
+            int tb = Mathf.Max(14, (int)(alto * 0.55f));
             bool mouseMovido = Event.current.type == EventType.Repaint && Event.current.mousePosition != ultimoMouse;
             if (Event.current.type == EventType.Repaint) ultimoMouse = Event.current.mousePosition;
             for (int i = 0; i < opciones.Length; i++)
             {
-                Rect r = new Rect(w * 0.3f - w * 0.14f, h * 0.40f + i * tb * 1.9f, w * 0.28f, tb * 1.6f);
+                Rect r = new Rect(panel.x + pw * 0.12f, y + i * paso + (paso - alto) / 2f, pw * 0.76f, alto);
                 bool encima = r.Contains(Event.current.mousePosition);
                 // Si el mouse se movió sobre un botón, ese pasa a estar seleccionado
                 if (encima && mouseMovido && seleccion != i) { seleccion = i; Sonar(); }
                 bool activo = seleccion == i;
 
-                Rectangulo(r, activo ? new Color(0.75f, 0.12f, 0.12f, 0.9f) : new Color(0f, 0f, 0f, 0.5f));
-                if (activo) Rectangulo(new Rect(r.x, r.yMax - 4, r.width, 4), new Color(1f, 0.82f, 0.2f));
+                Rectangulo(r, activo ? new Color(0.72f, 0.12f, 0.12f, 0.95f) : new Color(1f, 1f, 1f, 0.07f));
+                if (activo)
+                {
+                    Rectangulo(new Rect(r.x, r.yMax - 3, r.width, 3), new Color(1f, 0.82f, 0.2f));
+                    Rectangulo(new Rect(r.x, r.y, 3, r.height), new Color(1f, 0.82f, 0.2f));
+                }
                 string txt = activo ? "►  " + opciones[i] + "  ◄" : opciones[i];
-                Texto(r, txt, tb, activo ? Color.white : new Color(1f, 1f, 1f, 0.75f));
+                Texto(r, txt, tb, activo ? Color.white : new Color(1f, 1f, 1f, 0.8f));
 
                 if (Event.current.type == EventType.MouseDown && encima) Elegir(i);
             }
 
-            Texto(new Rect(0, h - tam * 0.7f, w, tam * 0.5f),
-                  "↑ ↓ para elegir   ·   ENTER para aceptar", Mathf.Max(12, tam / 4), new Color(1f, 1f, 1f, 0.6f));
+            Texto(new Rect(panel.x, panel.yMax - franja - ayuda - h * 0.01f, pw, ayuda),
+                  "↑ ↓ elegir   ·   ENTER aceptar", Mathf.Max(12, (int)(ayuda * 0.7f)), new Color(1f, 1f, 1f, 0.55f));
         }
 
         // Transición a negro al empezar
@@ -289,9 +313,7 @@ public class MenuPrincipal : MonoBehaviour
         float pw = Mathf.Min(w * 0.85f, tt * 34f);
         float ph = tt * 4f + fila * 5f + tt * 3f;
         Rect panel = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
-        Rectangulo(panel, new Color(0.06f, 0.03f, 0.08f, 0.95f));
-        Rectangulo(new Rect(panel.x, panel.y, panel.width, 4), dorado);
-        Rectangulo(new Rect(panel.x, panel.yMax - 4, panel.width, 4), dorado);
+        Marco(panel, Mathf.Max(8f, h * 0.022f));
         Texto(new Rect(panel.x, panel.y + tt * 0.8f, pw, tt * 1.8f), "OPCIONES", tt + 8, dorado);
 
         Event e = Event.current;
@@ -352,6 +374,37 @@ public class MenuPrincipal : MonoBehaviour
               avisoOpciones != "" ? dorado : new Color(1f, 1f, 1f, 0.55f));
     }
 
+    // ---------------- Estilo andino ----------------
+
+    // Panel oscuro con líneas doradas y una franja tejida arriba y abajo
+    void Marco(Rect r, float franja)
+    {
+        Rectangulo(r, new Color(0.06f, 0.03f, 0.08f, 0.86f));
+        FranjaAndina(new Rect(r.x, r.y, r.width, franja));
+        FranjaAndina(new Rect(r.x, r.yMax - franja, r.width, franja));
+        Rectangulo(new Rect(r.x, r.y + franja, r.width, 2), new Color(1f, 0.82f, 0.2f));
+        Rectangulo(new Rect(r.x, r.yMax - franja - 2, r.width, 2), new Color(1f, 0.82f, 0.2f));
+    }
+
+    // Franja como un tejido andino: rombos escalonados en rojo, dorado y verde
+    static void FranjaAndina(Rect r)
+    {
+        Rectangulo(r, new Color(0.45f, 0.06f, 0.08f));
+        float c = r.height;
+        Color[] colores = { new Color(1f, 0.78f, 0.2f), new Color(0.2f, 0.55f, 0.3f), new Color(1f, 0.78f, 0.2f), new Color(0.95f, 0.45f, 0.15f) };
+        int n = Mathf.CeilToInt(r.width / c);
+        for (int i = 0; i < n; i++)
+        {
+            float x = r.x + i * c;
+            float ancho = Mathf.Min(c, r.xMax - x);
+            Color col = colores[i % colores.Length];
+            // rombo escalonado: un cuadrado al centro y medio paso arriba y abajo
+            Rectangulo(new Rect(x + c * 0.3f, r.y + c * 0.15f, Mathf.Min(c * 0.4f, ancho), c * 0.7f), col);
+            Rectangulo(new Rect(x + c * 0.15f, r.y + c * 0.35f, Mathf.Min(c * 0.7f, ancho), c * 0.3f), col);
+            Rectangulo(new Rect(x + c * 0.42f, r.y + c * 0.42f, Mathf.Min(c * 0.16f, ancho), c * 0.16f), new Color(0.12f, 0.03f, 0.04f));
+        }
+    }
+
     // Panel de controles: tabla con la tecla en un recuadro a la izquierda y la acción a la derecha
     void PanelControles(float w, float h, int tam)
     {
@@ -374,9 +427,7 @@ public class MenuPrincipal : MonoBehaviour
         float pw = Mathf.Min(w * 0.85f, tt * 36f);
         float ph = tt * 3f + n * fila + tt * 6.4f + tt * 2.2f;
         Rect panel = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
-        Rectangulo(panel, new Color(0.06f, 0.03f, 0.08f, 0.95f));
-        Rectangulo(new Rect(panel.x, panel.y, panel.width, 4), dorado);
-        Rectangulo(new Rect(panel.x, panel.yMax - 4, panel.width, 4), dorado);
+        Marco(panel, Mathf.Max(8f, h * 0.022f));
 
         float y = panel.y + tt * 0.8f;
         Texto(new Rect(panel.x, y, panel.width, tt * 1.8f), "CONTROLES", tt + 8, dorado);

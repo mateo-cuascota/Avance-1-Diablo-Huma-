@@ -148,7 +148,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3342565961459600098}
-  - {fileID: 5825432849223232926}
+  - {fileID: 1250842473136109688}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &3785432035842411940
@@ -228,7 +228,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProyectilFuego
   tiempoVida: 4
   prefabDestello: {fileID: 5743093782720957074, guid: be65b4942570b0946a2ba14abe375a83, type: 3}
---- !u!1 &4026733954930655743
+--- !u!1 &4480050779080886835
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -236,9 +236,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5825432849223232926}
-  - component: {fileID: 7036518121366795393}
-  - component: {fileID: 6314264772564888172}
+  - component: {fileID: 1250842473136109688}
+  - component: {fileID: 9042354949923007973}
+  - component: {fileID: 7901165500913552797}
   m_Layer: 0
   m_Name: Luz_Fuego
   m_TagString: Untagged
@@ -246,13 +246,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5825432849223232926
+--- !u!4 &1250842473136109688
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4026733954930655743}
+  m_GameObject: {fileID: 4480050779080886835}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -261,13 +261,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5754956133671700115}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7036518121366795393
+--- !u!114 &9042354949923007973
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4026733954930655743}
+  m_GameObject: {fileID: 4480050779080886835}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
@@ -279,7 +279,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 1197630970286834061
+    rid: 1197630992439312509
   m_FalloffIntensity: 0.6
   m_Color: {r: 1, g: 0.5, b: 0.15, a: 1}
   m_Intensity: 1
@@ -325,7 +325,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 1197630970286834061
+    - rid: 1197630992439312509
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -333,13 +333,13 @@ MonoBehaviour:
           rid: -2
         m_Provider2DCache:
           rid: -2
---- !u!114 &6314264772564888172
+--- !u!114 &7901165500913552797
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4026733954930655743}
+  m_GameObject: {fileID: 4480050779080886835}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a8e14ed9e5fa19346a4d9a929f07577f, type: 3}
