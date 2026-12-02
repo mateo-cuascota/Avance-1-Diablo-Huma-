@@ -46,7 +46,7 @@ public class Creditos : MonoBehaviour
     void Salir()
     {
         saliendo = true;
-        if (TransicionIris.Instance != null) TransicionIris.Instance.Cerrar(() => SceneManager.LoadScene(escenaSalida));
-        else SceneManager.LoadScene(escenaSalida);
+        if (TransicionIris.Instance != null) TransicionIris.Instance.Cerrar(() => PantallaCarga.Cargar(escenaSalida));
+        else PantallaCarga.Cargar(escenaSalida);
     }
 }

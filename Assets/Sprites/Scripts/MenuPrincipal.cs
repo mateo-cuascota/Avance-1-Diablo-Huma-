@@ -75,7 +75,7 @@ public class MenuPrincipal : MonoBehaviour
         if (fadeSalida >= 0f)
         {
             fadeSalida += Time.deltaTime * 1.5f;
-            if (fadeSalida >= 1f) SceneManager.LoadScene(destino);
+            if (fadeSalida >= 1f) PantallaCarga.Cargar(destino);
             return;
         }
 
@@ -374,36 +374,9 @@ public class MenuPrincipal : MonoBehaviour
               avisoOpciones != "" ? dorado : new Color(1f, 1f, 1f, 0.55f));
     }
 
-    // ---------------- Estilo andino ----------------
+    // ---------------- Estilo andino (EstiloAndino.cs) ----------------
 
-    // Panel oscuro con líneas doradas y una franja tejida arriba y abajo
-    void Marco(Rect r, float franja)
-    {
-        Rectangulo(r, new Color(0.06f, 0.03f, 0.08f, 0.86f));
-        FranjaAndina(new Rect(r.x, r.y, r.width, franja));
-        FranjaAndina(new Rect(r.x, r.yMax - franja, r.width, franja));
-        Rectangulo(new Rect(r.x, r.y + franja, r.width, 2), new Color(1f, 0.82f, 0.2f));
-        Rectangulo(new Rect(r.x, r.yMax - franja - 2, r.width, 2), new Color(1f, 0.82f, 0.2f));
-    }
-
-    // Franja como un tejido andino: rombos escalonados en rojo, dorado y verde
-    static void FranjaAndina(Rect r)
-    {
-        Rectangulo(r, new Color(0.45f, 0.06f, 0.08f));
-        float c = r.height;
-        Color[] colores = { new Color(1f, 0.78f, 0.2f), new Color(0.2f, 0.55f, 0.3f), new Color(1f, 0.78f, 0.2f), new Color(0.95f, 0.45f, 0.15f) };
-        int n = Mathf.CeilToInt(r.width / c);
-        for (int i = 0; i < n; i++)
-        {
-            float x = r.x + i * c;
-            float ancho = Mathf.Min(c, r.xMax - x);
-            Color col = colores[i % colores.Length];
-            // rombo escalonado: un cuadrado al centro y medio paso arriba y abajo
-            Rectangulo(new Rect(x + c * 0.3f, r.y + c * 0.15f, Mathf.Min(c * 0.4f, ancho), c * 0.7f), col);
-            Rectangulo(new Rect(x + c * 0.15f, r.y + c * 0.35f, Mathf.Min(c * 0.7f, ancho), c * 0.3f), col);
-            Rectangulo(new Rect(x + c * 0.42f, r.y + c * 0.42f, Mathf.Min(c * 0.16f, ancho), c * 0.16f), new Color(0.12f, 0.03f, 0.04f));
-        }
-    }
+    void Marco(Rect r, float franja) => EstiloAndino.Marco(r, franja);
 
     // Panel de controles: tabla con la tecla en un recuadro a la izquierda y la acción a la derecha
     void PanelControles(float w, float h, int tam)

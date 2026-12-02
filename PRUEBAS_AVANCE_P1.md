@@ -78,6 +78,16 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Mejoras · Bloque 2: coherencia visual
+- [ ] Menú: panel izquierdo con marco andino, nada encimado; Diablo Huma a la derecha y Supay arriba
+- [ ] Controles, Opciones y la caja de texto de la Historia tienen el mismo marco andino
+- [ ] Mapa ilustrado: el sendero dorado sigue el camino dibujado; medallones de los niveles; cartel del título y ficha con marco andino
+- [ ] Entre escenas aparece la pantalla de carga: Inti girando, un dato cultural o consejo al azar y "Cargando..."
+- [ ] HUD: el panel de contadores y el de la máscara tienen franjas tejidas; el cartel del nivel aparece sobre un marco andino
+- [ ] Pausa, victoria y Game Over se muestran en una tarjeta con marco andino; las estrellas quedan arriba sin tocarla
+- [ ] El Diablo Huma, los Supay y el Gran Supay tienen sombra en el suelo que se achica al saltar o volar
+- [ ] Créditos: Mateo Cuascota, Julian Gordon y Miguel Zambrano en cada sección; Desarrollo de Videojuegos; Ing. Patricio Andrés León
+
 ### Mejoras · Bloque 1: estabilidad
 - [ ] Nivel 2: llegar al portal (con el Ukuku liberado) sin todos los Inti termina el nivel; solo se pierde la estrella de los Inti
 - [ ] Nivel 1: la meta sigue pidiendo los 15 Inti, igual que antes

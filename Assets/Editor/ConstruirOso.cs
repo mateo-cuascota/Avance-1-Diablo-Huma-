@@ -72,12 +72,7 @@ public static partial class ConstruirJuego
         var piezas = new Dictionary<string, Sprite>();
         foreach (var p in pivotesOso) piezas[p.Key] = ImportarPieza(p.Key, p.Value);
 
-        // Sombra en el suelo
-        {
-            var l = new Lienzo(128, 32);
-            l.Elipse(64, 16, 60, 13, new Color(0f, 0f, 0f, 0.35f));
-            l.Guardar("Sombra", 40f, Centro);
-        }
+        ObtenerSombra();
 
         // ---------- Armado por piezas ----------
         var oso = new GameObject("OsoUkuku");
@@ -91,7 +86,9 @@ public static partial class ConstruirJuego
         col.size = new Vector2(3.2f, 5f);
         col.offset = new Vector2(0f, 2.5f);
 
-        Pieza(oso.transform, "Sombra", sprites["Sombra"], Vector2.zero, 4).transform.localScale = new Vector3(1f, 1f, 1f);
+        // Sombra que se queda en el suelo aunque el oso salte (SombraSuelo)
+        SpriteRenderer sombraOso = Pieza(oso.transform, "Sombra", ObtenerSombra(), Vector2.zero, 4);
+        sombraOso.gameObject.AddComponent<SombraSuelo>().ancho = 3.4f;
         Transform torso = Pieza(oso.transform, "Torso", piezas["Oso_Torso"], new Vector2(0f, AlturaTorso), 10).transform;
         Transform piernaIzq = Pieza(torso, "Pierna_Izq", piezas["Oso_Pierna_Izq"], PosPiernaIzq, 9).transform;
         Transform piernaDer = Pieza(torso, "Pierna_Der", piezas["Oso_Pierna_Der"], PosPiernaDer, 9).transform;
@@ -148,6 +145,29 @@ public static partial class ConstruirJuego
         prefabs["OsoUkuku"] = prefab;
 
         CrearPruebaOso(prefab);
+    }
+
+    // Sombra ovalada que usan todos los personajes (se dibuja una vez por construcción)
+    static Sprite ObtenerSombra()
+    {
+        if (sprites.TryGetValue("Sombra", out Sprite s) && s != null) return s;
+        var l = new Lienzo(128, 32);
+        l.Elipse(64, 16, 60, 13, new Color(0f, 0f, 0f, 0.35f));
+        return l.Guardar("Sombra", 40f, Centro);
+    }
+
+    // Agrega a un personaje una sombra que sigue al suelo (SombraSuelo)
+    static void AgregarSombra(GameObject duenio, float ancho)
+    {
+        Transform vieja = duenio.transform.Find("Sombra");
+        if (vieja != null) Object.DestroyImmediate(vieja.gameObject);
+        var go = new GameObject("Sombra");
+        go.transform.SetParent(duenio.transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = ObtenerSombra();
+        sr.color = new Color(1f, 1f, 1f, 0.4f);
+        sr.sortingOrder = 3;
+        go.AddComponent<SombraSuelo>().ancho = ancho;
     }
 
     static Sprite ImportarPieza(string nombre, Vector2 pivote)

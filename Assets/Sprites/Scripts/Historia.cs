@@ -54,7 +54,7 @@ public class Historia : MonoBehaviour
             fade += Time.deltaTime * 2f;
             if (fade >= 1f)
             {
-                if (saliendo) { Progreso.HistoriaVista = true; SceneManager.LoadScene(Progreso.EscenaSegura(escenaJuego, Progreso.Escenas[0])); return; }
+                if (saliendo) { Progreso.HistoriaVista = true; PantallaCarga.Cargar(Progreso.EscenaSegura(escenaJuego, Progreso.Escenas[0])); return; }
                 actual = siguiente;
                 siguiente = -1;
                 letras = 0f;
@@ -128,8 +128,7 @@ public class Historia : MonoBehaviour
         // Caja de texto
         int tam = Mathf.Max(16, (int)(h / 26f));
         Rect caja = new Rect(w * 0.08f, h * 0.66f, w * 0.84f, h * 0.26f);
-        Rectangulo(caja, new Color(0.05f, 0.02f, 0.08f, 0.82f));
-        Rectangulo(new Rect(caja.x, caja.y, caja.width, 4), new Color(1f, 0.82f, 0.2f));
+        EstiloAndino.Marco(caja, Mathf.Max(8f, h * 0.02f), 0.85f);     // mismo marco andino del menú
 
         string visible = d.texto.Substring(0, Mathf.Clamp((int)letras, 0, d.texto.Length));
         Rect rt = new Rect(caja.x + tam, caja.y + tam * 0.8f, caja.width - tam * 2, caja.height - tam);

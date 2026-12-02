@@ -209,8 +209,8 @@ public class GameManager : MonoBehaviour
 
     public void Reiniciar()
     {
-        int escena = SceneManager.GetActiveScene().buildIndex;
-        CambiarEscena(() => SceneManager.LoadScene(escena));
+        string escena = SceneManager.GetActiveScene().name;
+        CambiarEscena(() => PantallaCarga.Cargar(escena));
     }
 
     public void IrAlMenu()
@@ -218,7 +218,7 @@ public class GameManager : MonoBehaviour
         // Al ganar el último nivel, el final del juego son los créditos
         string destino = estado == Estado.Ganado && UltimoNivel && Application.CanStreamedLevelBeLoaded("Creditos")
             ? "Creditos" : Progreso.EscenaSegura(escenaMenu, "MenuPrincipal");
-        CambiarEscena(() => SceneManager.LoadScene(destino));
+        CambiarEscena(() => PantallaCarga.Cargar(destino));
     }
 
     // Si hay transición iris, primero se cierra sobre el Diablo Huma y luego cambia la escena

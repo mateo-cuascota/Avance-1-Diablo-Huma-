@@ -179,8 +179,8 @@ public class MapaAndes : MonoBehaviour
     void Cargar(string escena)
     {
         cargando = true;
-        if (TransicionIris.Instance != null) TransicionIris.Instance.Cerrar(() => SceneManager.LoadScene(escena));
-        else SceneManager.LoadScene(escena);
+        if (TransicionIris.Instance != null) TransicionIris.Instance.Cerrar(() => PantallaCarga.Cargar(escena));
+        else PantallaCarga.Cargar(escena);
     }
 
     // --- Dibujo del mapa ---

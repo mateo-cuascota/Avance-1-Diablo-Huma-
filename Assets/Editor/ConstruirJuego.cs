@@ -1094,6 +1094,7 @@ public static partial class ConstruirJuego
             }
             GameObject v = Visual(s, sprites["Supay_0"], 6, ctrlSupay);
             if (tirador) v.GetComponent<SpriteRenderer>().color = new Color(1f, 0.6f, 0.6f);
+            AgregarSombra(s, 1.1f);
             GuardarPrefab(s);
         }
 
@@ -1115,6 +1116,7 @@ public static partial class ConstruirJuego
             jefe.sonidoMuerte = sonidos["muerte_supay"];
             GameObject v = Visual(j, sprites["Supay_0"], 6, ctrlSupay);
             v.GetComponent<SpriteRenderer>().color = new Color(0.95f, 0.45f, 0.5f);
+            AgregarSombra(j, 2.8f);
             GuardarPrefab(j);
         }
 
@@ -1402,6 +1404,9 @@ public static partial class ConstruirJuego
         // --- Fase 1: luces 2D, post-procesado, partículas y transición iris (Editor/PulidoVisual.cs) ---
         PulidoVisual.Aplicar(escena, raiz, jugador, gm, meta, sprites["Chispa"]);
 
+        // --- Sombra en el suelo (mismo estilo para todos los personajes) ---
+        AgregarSombra(jugador, 1.5f);
+
         // --- Fase 4: látigo gancho en el jugador (y prefab DiabloHuma para otras escenas) ---
         PrepararGancho(jugador);
 
@@ -1513,6 +1518,7 @@ public static partial class ConstruirJuego
             if (r.name == "HUD_Canvas" || r.name == "EventSystem") Object.DestroyImmediate(r);
 
         fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        if (!sprites.ContainsKey("Franja_Andina") || sprites["Franja_Andina"] == null) SpriteMapa("Franja_Andina", 100f, Centro, true);
         Sprite sCabeza = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/cabeza.png").OfType<Sprite>().FirstOrDefault();
         Sprite sInti = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Reto/Moneda_Inti.png").OfType<Sprite>().FirstOrDefault();
         Color dorado = new Color(1f, 0.85f, 0.25f);
@@ -1534,7 +1540,9 @@ public static partial class ConstruirJuego
         Vector2 centro = new Vector2(0.5f, 0.5f), abajoIzq = Vector2.zero, abajoCentro = new Vector2(0.5f, 0);
 
         // Panel de contadores (arriba a la izquierda)
-        var panel = ImagenUI(c, "Panel_Contadores", arribaIzq, new Vector2(24, -24), new Vector2(430, 205), null, new Color(0, 0, 0, 0.35f));
+        var panel = ImagenUI(c, "Panel_Contadores", arribaIzq, new Vector2(24, -24), new Vector2(430, 205), null, new Color(0.06f, 0.03f, 0.08f, 0.55f));
+        FranjaUI(panel.rectTransform, "Franja_Arriba", true, 10f);
+        FranjaUI(panel.rectTransform, "Franja_Abajo", false, 10f);
         ImagenUI(panel.transform, "Icono_Inti", arribaIzq, new Vector2(14, -12), new Vector2(62, 62), sInti, Color.white);
         hud.textoInti = TextoUI(panel.transform, "Texto_Inti", arribaIzq, new Vector2(90, -14), new Vector2(300, 60), 46, dorado, TextAnchor.MiddleLeft, "0 / 0");
         hud.iconosVida = new Image[6];
@@ -1550,7 +1558,9 @@ public static partial class ConstruirJuego
         hud.textoDobleSalto = TextoUI(c, "Texto_DobleSalto", arribaDer, new Vector2(-30, -86), new Vector2(500, 50), 30, new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleRight);
 
         // Indicador de la cara de la máscara (arriba al centro)
-        ImagenUI(c, "Panel_Cara", arribaCentro, new Vector2(0, -18), new Vector2(300, 96), null, new Color(0, 0, 0, 0.35f));
+        var panelCara = ImagenUI(c, "Panel_Cara", arribaCentro, new Vector2(0, -18), new Vector2(300, 96), null, new Color(0.06f, 0.03f, 0.08f, 0.55f));
+        FranjaUI(panelCara.rectTransform, "Franja_Arriba", true, 8f);
+        FranjaUI(panelCara.rectTransform, "Franja_Abajo", false, 8f);
         hud.iconoCara = ImagenUI(c, "Icono_Cara", arribaCentro, new Vector2(-90, -26), new Vector2(80, 80), sInti, Color.white);
         hud.textoCara = TextoUI(c, "Texto_Cara", arribaCentro, new Vector2(40, -32), new Vector2(200, 64), 44, dorado, TextAnchor.MiddleLeft, "INTI");
         TextoUI(c, "Texto_AyudaCara", arribaCentro, new Vector2(0, -116), new Vector2(400, 34), 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter, "C  girar máscara");
@@ -1579,6 +1589,7 @@ public static partial class ConstruirJuego
         hud.textoMensaje = TextoUI(c, "Texto_Mensaje", centro, new Vector2(0, 170), new Vector2(1600, 150), 48, Color.white, TextAnchor.MiddleCenter);
         var cartel = UI("Cartel_Nivel", c, centro, centro, centro, new Vector2(0, 320), new Vector2(1600, 200));
         hud.cartelNivel = cartel.gameObject.AddComponent<CanvasGroup>();
+        MarcoUI(cartel, "Marco", Centro, Centro, new Vector2(0, -10), new Vector2(1300, 220)).SetAsFirstSibling();
         TextoUI(cartel, "Titulo_Nivel", centro, new Vector2(0, 30), new Vector2(1600, 100), 72, dorado, TextAnchor.MiddleCenter, gm.nombreNivel);
         TextoUI(cartel, "Subtitulo_Nivel", centro, new Vector2(0, -50), new Vector2(1600, 60), 34, Color.white, TextAnchor.MiddleCenter,
                 subtituloHUD);
@@ -1606,9 +1617,10 @@ public static partial class ConstruirJuego
         hud.fondoFinal = final.gameObject.AddComponent<Image>();
         hud.fondoFinal.color = new Color(0, 0, 0, 0.65f);
         hud.panelFinal = final.gameObject;
+        MarcoUI(final, "Tarjeta", Centro, Centro, new Vector2(0, 60), new Vector2(1700, 560), 26f).SetAsFirstSibling();
 
         // Estrellas de la victoria
-        var estrellas = UI("Panel_Estrellas", final, centro, centro, centro, new Vector2(0, 410), new Vector2(800, 200));
+        var estrellas = UI("Panel_Estrellas", final, centro, centro, centro, new Vector2(0, 450), new Vector2(800, 200));
         hud.panelEstrellas = estrellas.gameObject;
         hud.estrellas = new Image[3];
         hud.estrellaGanada = sprites["Estrella"];

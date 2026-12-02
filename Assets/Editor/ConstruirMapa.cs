@@ -320,14 +320,14 @@ public static partial class ConstruirJuego
     }
 
     // Panel de la interfaz con el mismo marco andino del menú: fondo oscuro, franjas tejidas y líneas doradas
-    static RectTransform MarcoUI(Transform padre, string nombre, Vector2 ancla, Vector2 pivote, Vector2 pos, Vector2 tam)
+    static RectTransform MarcoUI(Transform padre, string nombre, Vector2 ancla, Vector2 pivote, Vector2 pos, Vector2 tam, float franja = 22f)
     {
         var rt = UI(nombre, padre, ancla, ancla, pivote, pos, tam);
         var fondo = rt.gameObject.AddComponent<Image>();
         fondo.color = new Color(0.06f, 0.03f, 0.08f, 0.88f);
         fondo.raycastTarget = false;
-        FranjaUI(rt, "Franja_Arriba", true, 22f);
-        FranjaUI(rt, "Franja_Abajo", false, 22f);
+        FranjaUI(rt, "Franja_Arriba", true, franja);
+        FranjaUI(rt, "Franja_Abajo", false, franja);
         return rt;
     }
 
