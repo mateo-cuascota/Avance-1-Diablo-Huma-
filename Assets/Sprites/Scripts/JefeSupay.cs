@@ -38,6 +38,7 @@ public class JefeSupay : MonoBehaviour, IGolpeable, IJefe
     public int Vida { get; private set; }
     public string Nombre => nombre;
     public Vector3 Posicion => transform.position;
+    public Vector3 PuntoReaparicion => new Vector3(xMin + 1f, -0.9f, 0f);
     public bool Activo { get; private set; }
     public bool Muerto { get; private set; }
     public bool EnFase2 => Vida <= vidaMaxima / 2;

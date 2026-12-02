@@ -10,4 +10,5 @@ public interface IJefe
     bool EnFase2 { get; }
     float VidaNormalizada { get; }
     Vector3 Posicion { get; }
+    Vector3 PuntoReaparicion { get; }   // dónde vuelve el jugador si continúa tras un Game Over durante la pelea
 }

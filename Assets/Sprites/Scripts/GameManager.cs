@@ -16,6 +16,7 @@ public class GameManager : MonoBehaviour
     public string nombreNivel = "NIVEL 1 · Las cumbres del Inti";
     public string escenaMenu = "MenuPrincipal";    // el constructor la cambia a "Mapa"
     public int numeroNivel = 1;                     // para guardar el progreso en el mapa
+    public bool exigirTodosLosInti = true;          // Nivel 1: la meta pide los 15 Inti. Nivel 2: si faltan, solo se pierde la estrella
 
     [Header("Sonidos (opcional)")]
     public AudioClip sonidoMoneda;
@@ -73,7 +74,11 @@ public class GameManager : MonoBehaviour
     public bool EstrellaTiempo => estrellaTiempo;
     public bool NuevoRecord => nuevoRecord;
     public float MejorTiempo => mejorTiempo;
-    public bool MetaAbierta => monedasRecogidas >= totalMonedas && (!hayJefe || jefeDerrotado);
+    public bool MetaAbierta => (monedasRecogidas >= totalMonedas || !exigirTodosLosInti) && (!hayJefe || jefeDerrotado);
+    public bool EstrellaInti => monedasRecogidas >= totalMonedas;
+    public int Continuaciones => continuaciones;
+    private int continuaciones;
+    private Coroutine parpadeo;
     public IJefe Jefe => jefe;
     public MovimientoJugador Jugador => jugador;
     public string Mensaje => Time.unscaledTime < tiempoMensaje ? mensajeTemporal : "";
@@ -139,6 +144,13 @@ public class GameManager : MonoBehaviour
             else if (estado == Estado.Pausado) Pausar(false);
         }
 
+        // Game Over: ENTER continúa desde la última bandera
+        if (estado == Estado.Perdido && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame))
+        {
+            ContinuarDesdeBandera();
+            return;
+        }
+
         if (estado != Estado.Jugando)
         {
             if (k.rKey.wasPressedThisFrame) Reiniciar();
@@ -157,6 +169,35 @@ public class GameManager : MonoBehaviour
     public void Continuar()
     {
         if (estado == Estado.Pausado) Pausar(false);
+        else if (estado == Estado.Perdido) ContinuarDesdeBandera();
+    }
+
+    // Después de un Game Over se puede seguir desde la última bandera (o dentro de la arena si había un jefe),
+    // con las vidas recargadas. Así no hay que repetir todo un nivel largo. Usarlo quita la estrella de las vidas.
+    void ContinuarDesdeBandera()
+    {
+        if (estado != Estado.Perdido) return;
+        continuaciones++;
+        vidas = vidasIniciales;
+        estado = Estado.Jugando;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+
+        if (jefe != null && jefe.Activo && !jefe.Muerto && jugador != null)
+        {
+            jugador.transform.position = jefe.PuntoReaparicion;
+            jugador.Detener();
+        }
+        else if (reaparicion != null) reaparicion.Reaparecer();
+
+        if (jugador != null) Parpadear(jugador.gameObject);
+        MostrarMensaje("¡El Diablo Huma se levanta!  ·  Vidas recuperadas", 2.5f);
+    }
+
+    void Parpadear(GameObject objetivo)
+    {
+        if (parpadeo != null) StopCoroutine(parpadeo);
+        parpadeo = StartCoroutine(Parpadeo(objetivo));
     }
 
     // Herramienta de pruebas (F3)
@@ -304,7 +345,7 @@ public class GameManager : MonoBehaviour
         if (jefe != null) SumarPuntos(500, jefe.Posicion);
         if (fuenteMusica != null) fuenteMusica.pitch = 1f;
         ReproducirSonido(sonidoVictoria);
-        MostrarMensaje(monedasRecogidas >= totalMonedas
+        MostrarMensaje(MetaAbierta
             ? logro + " La meta está abierta"
             : logro + " Aún faltan Inti", 4f);
     }
@@ -349,7 +390,7 @@ public class GameManager : MonoBehaviour
 
         if (!QuitarVida()) return;
         jugadorHerido.Reaparecer();
-        StartCoroutine(Parpadeo(jugadorHerido.gameObject));
+        Parpadear(jugadorHerido.gameObject);
     }
 
     // Lo llaman enemigos, rocas y bolas de fuego: el jugador sale empujado pero no reaparece
@@ -359,7 +400,7 @@ public class GameManager : MonoBehaviour
 
         if (!QuitarVida()) return;
         jugador.Empujar(desde);
-        StartCoroutine(Parpadeo(jugador.gameObject));
+        Parpadear(jugador.gameObject);
     }
 
     // Devuelve false si el jugador se quedó sin vidas
@@ -384,7 +425,7 @@ public class GameManager : MonoBehaviour
         if (estado != Estado.Jugando) return;
 
         int faltan = totalMonedas - monedasRecogidas;
-        if (faltan > 0)
+        if (faltan > 0 && exigirTodosLosInti)
         {
             MostrarMensaje("Te faltan " + faltan + " Inti para abrir la meta");
             if (AmanecerInti.Instance != null) AmanecerInti.Instance.LlevarAlInicio();
@@ -392,7 +433,7 @@ public class GameManager : MonoBehaviour
         }
         if (hayJefe && !jefeDerrotado)
         {
-            MostrarMensaje("Derrota al Gran Supay para abrir la meta");
+            MostrarMensaje(numeroNivel == 1 ? "Derrota al Gran Supay para abrir la meta" : "Libera al Ukuku para abrir la meta");
             return;
         }
 
@@ -420,7 +461,7 @@ public class GameManager : MonoBehaviour
     // También guarda el mejor tiempo.
     void CalcularResultado()
     {
-        estrellaVidas = vidas >= vidasEstrella;
+        estrellaVidas = vidas >= vidasEstrella && continuaciones == 0;
         estrellaTiempo = tiempoJuego <= tiempoEstrella;
 
         string clave = Progreso.ClaveTiempo(numeroNivel);
@@ -435,7 +476,7 @@ public class GameManager : MonoBehaviour
 
         // Progreso para el mapa: nivel completado, estrellas y desbloqueo del siguiente.
         // Con las teclas de prueba el nivel cuenta como completado, pero solo con 1 estrella.
-        int estrellas = 1 + (estrellaVidas ? 1 : 0) + (estrellaTiempo ? 1 : 0);
+        int estrellas = (EstrellaInti ? 1 : 0) + (estrellaVidas ? 1 : 0) + (estrellaTiempo ? 1 : 0);
         Progreso.GuardarNivel(numeroNivel, partidaDePrueba ? 1 : estrellas);
     }
 

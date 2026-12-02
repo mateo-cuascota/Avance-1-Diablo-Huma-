@@ -23,6 +23,7 @@ public static partial class ConstruirJuego
     // Textos del HUD (CrearHUD los usa; cada nivel pone los suyos)
     static string subtituloHUD = "Recupera todos los Inti, vence al Gran Supay y llega a la meta";
     static string controlesHUD = "A/D o ← → moverse   ·   ESPACIO saltar   ·   X latigazo   ·   C máscara   ·   ESC pausa";
+    static Sprite iconoDestinoHUD;        // ícono al final de la barra de recorrido (null = el Supay)
 
     static Sprite SpriteBosque(string nombre, float ppu, Vector2 pivote)
     {
@@ -249,6 +250,8 @@ public static partial class ConstruirJuego
         gm.contenedorMonedas = monedas;
         gm.nombreNivel = "NIVEL 2 · El Bosque de Ukuku";
         gm.numeroNivel = 2;
+        gm.exigirTodosLosInti = false;     // nivel largo: si faltan Inti, la meta abre igual y solo se pierde esa estrella
+        gm.tiempoEstrella = 420f;          // 7 minutos (bosque + persecución + combate)
         gm.escenaMenu = "Mapa";
         gm.hud = null;
         var dep = gmGO.AddComponent<DepuracionJuego>();
@@ -283,12 +286,14 @@ public static partial class ConstruirJuego
         };
 
         // --- HUD ---
-        subtituloHUD = "Recupera los 15 Inti y devuelve la vida al bosque";
+        subtituloHUD = "Devuelve la vida al bosque, escapa del Ukuku y libéralo de la marca del Supay";
+        iconoDestinoHUD = sprites.ContainsKey("Oso_Cabeza") ? sprites["Oso_Cabeza"] : AssetDatabase.LoadAssetAtPath<Sprite>(CarpetaOso + "/Oso_Cabeza.png");
         controlesHUD = "← → moverse   ·   ESPACIO saltar   ·   X latigazo  (en el aire: gancho)   ·   C máscara   ·   ESC pausa";
         gm.hud = CrearHUD(escena, gm);
         gm.hud.xInicioRecorrido = 0f;
         gm.hud.xFinRecorrido = FinNivel2;
         subtituloHUD = "Recupera todos los Inti, vence al Gran Supay y llega a la meta";
+        iconoDestinoHUD = null;
         controlesHUD = "A/D o ← → moverse   ·   ESPACIO saltar   ·   X latigazo   ·   C máscara   ·   ESC pausa";
 
         // --- Fase 1: luces, post-procesado, partículas y transición iris ---

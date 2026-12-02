@@ -78,6 +78,17 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Mejoras · Bloque 1: estabilidad
+- [ ] Nivel 2: llegar al portal (con el Ukuku liberado) sin todos los Inti termina el nivel; solo se pierde la estrella de los Inti
+- [ ] Nivel 1: la meta sigue pidiendo los 15 Inti, igual que antes
+- [ ] Game Over: aparecen Continuar, Reintentar y Mapa; ENTER o Continuar vuelve a la última bandera con las vidas recargadas
+- [ ] Game Over durante un jefe: Continuar te deja dentro de la arena y la pelea sigue (el jefe conserva su vida)
+- [ ] Game Over durante la persecución: Continuar vuelve a la bandera y el oso reaparece detrás
+- [ ] Si se usó Continuar, no se gana la estrella de las vidas
+- [ ] Las estrellas del final dicen "Todos los Inti", "Vidas: 4+ sin continuar" y el tiempo (Nivel 2: 7:00)
+- [ ] La barra de recorrido del Nivel 2 termina en la cabeza del Ukuku; el cartel inicial menciona al Ukuku
+- [ ] La pantalla de victoria muestra cuántos Inti se recuperaron
+
 ### Fase 8: optimización, rendimiento y llegada de los jefes
 - [ ] F1 muestra FPS (y el mínimo), ms por cuadro, memoria y los datos del reciclador
 - [ ] F7 mide 10 segundos y muestra el resultado en pantalla y en la Console

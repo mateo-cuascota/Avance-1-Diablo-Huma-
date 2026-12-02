@@ -1562,7 +1562,8 @@ public static partial class ConstruirJuego
         imagenRelleno.color = dorado;
         imagenRelleno.raycastTarget = false;
         hud.rellenoRecorrido = rellenoRecorrido;
-        ImagenUI(barraRecorrido.transform, "Destino_Supay", new Vector2(1, 0.5f), new Vector2(32, 0), new Vector2(60, 60), sprites["Supay_0"], Color.white);
+        ImagenUI(barraRecorrido.transform, "Destino_Jefe", new Vector2(1, 0.5f), new Vector2(32, 0), new Vector2(60, 60),
+                 iconoDestinoHUD != null ? iconoDestinoHUD : sprites["Supay_0"], Color.white);
         var marca = ImagenUI(barraRecorrido.transform, "Marca_Diablo", new Vector2(0, 0.5f), Vector2.zero, new Vector2(54, 54), sCabeza, Color.white);
         marca.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         hud.marcaRecorrido = marca.rectTransform;
@@ -1613,7 +1614,7 @@ public static partial class ConstruirJuego
         hud.estrellaGanada = sprites["Estrella"];
         hud.estrellaVacia = sprites["Estrella_Vacia"];
         hud.sonidoEstrella = sonidos["checkpoint"];
-        string[] requisitos = { "Inti", "Vidas: " + gm.vidasEstrella + " o más", "Tiempo: " + GameManager.Formato(gm.tiempoEstrella) + " o menos" };
+        string[] requisitos = { "Todos los Inti", "Vidas: " + gm.vidasEstrella + "+ sin continuar", "Tiempo: " + GameManager.Formato(gm.tiempoEstrella) + " o menos" };
         for (int i = 0; i < 3; i++)
         {
             float x = (i - 1) * 260f;

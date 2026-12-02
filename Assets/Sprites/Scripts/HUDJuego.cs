@@ -125,7 +125,7 @@ public class HUDJuego : MonoBehaviour
         panelFinal.SetActive(final);
         if (!final) return;
 
-        botonContinuar.SetActive(gm.Pausado);
+        botonContinuar.SetActive(gm.Pausado || gm.Perdido);     // en Game Over: continuar desde la bandera
         CentrarBotones();
 
         // Al ganar el fondo es más claro para que se vea el confeti
@@ -152,6 +152,7 @@ public class HUDJuego : MonoBehaviour
             tituloFinal.color = new Color(1f, 0.85f, 0.2f);
             fraseFinal.text = gm.UltimoNivel ? "El Inti brilla y el Ukuku vuelve a cuidar el bosque" : "El Diablo Huma protegió los Andes";
             datoFinal.text = "Tiempo " + GameManager.Formato(gm.TiempoJuego) + "   ·   Puntaje " + gm.Puntaje +
+                             "   ·   Inti " + gm.MonedasRecogidas + "/" + gm.TotalMonedas +
                              "   ·   Supay vencidos: " + gm.EnemigosDerrotados +
                              (gm.JefeVencido ? (gm.Jefe is JefeUkuku ? "   ·   Ukuku liberado ✔" : "   ·   Gran Supay ✔") : "");
             if (textoRecord != null) textoRecord.text = gm.MejorTiempo < 0f ? ""
@@ -162,7 +163,8 @@ public class HUDJuego : MonoBehaviour
             tituloFinal.text = "GAME OVER";
             tituloFinal.color = new Color(1f, 0.35f, 0.35f);
             fraseFinal.text = "Los Inti quedaron sin guardián";
-            datoFinal.text = "Inti recuperados: " + gm.MonedasRecogidas + " / " + gm.TotalMonedas;
+            datoFinal.text = "Inti recuperados: " + gm.MonedasRecogidas + " / " + gm.TotalMonedas +
+                             "   ·   ENTER o Continuar: vuelves a la última bandera";
         }
         else
         {
@@ -233,10 +235,10 @@ public class HUDJuego : MonoBehaviour
         textoNombreJefe.gameObject.SetActive(false);
     }
 
-    // Las estrellas aparecen una por una; la primera se gana siempre al completar el nivel
+    // Las estrellas aparecen una por una: todos los Inti, las vidas (sin continuar) y el tiempo
     IEnumerator AnimarEstrellas(GameManager gm)
     {
-        bool[] ganadas = { true, gm.EstrellaVidas, gm.EstrellaTiempo };
+        bool[] ganadas = { gm.EstrellaInti, gm.EstrellaVidas, gm.EstrellaTiempo };
         foreach (Image e in estrellas) e.transform.localScale = Vector3.zero;
 
         for (int i = 0; i < estrellas.Length; i++)

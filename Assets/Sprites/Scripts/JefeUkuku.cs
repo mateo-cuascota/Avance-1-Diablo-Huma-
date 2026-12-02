@@ -45,6 +45,7 @@ public class JefeUkuku : MonoBehaviour, IGolpeable, IJefe
     public bool EnFase2 => vida <= vidaMaxima / 2;
     public float VidaNormalizada => Mathf.Clamp01(vida / (float)vidaMaxima);
     public Vector3 Posicion => oso != null ? oso.transform.position : transform.position;
+    public Vector3 PuntoReaparicion => new Vector3(xIzquierda + 1.5f, -0.9f, 0f);
 
     public bool Vulnerable => aturdido || purificando;
 
