@@ -19,6 +19,7 @@ public class Historia : MonoBehaviour
     public AudioClip musica;
     public AudioClip sonidoLetra;
     public string escenaJuego = "Nivel 1";
+    public string claveVista = "HistoriaVista";       // se guarda al terminarla (historia inicial, prólogo, epílogo)
     public float letrasPorSegundo = 38f;
 
     private int actual;
@@ -54,7 +55,7 @@ public class Historia : MonoBehaviour
             fade += Time.deltaTime * 2f;
             if (fade >= 1f)
             {
-                if (saliendo) { Progreso.HistoriaVista = true; PantallaCarga.Cargar(Progreso.EscenaSegura(escenaJuego, Progreso.Escenas[0])); return; }
+                if (saliendo) { PlayerPrefs.SetInt(claveVista, 1); PlayerPrefs.Save(); PantallaCarga.Cargar(Progreso.EscenaSegura(escenaJuego, Progreso.Escenas[0])); return; }
                 actual = siguiente;
                 siguiente = -1;
                 letras = 0f;

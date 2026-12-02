@@ -28,6 +28,7 @@ public static partial class ConstruirJuego
         { "Oso_Torso", new Vector2(0.5f, 0.10f) },        // cadera
         { "Oso_Calavera", new Vector2(0.5f, 0.10f) },     // mismo lienzo que el torso
         { "Oso_Cabeza", new Vector2(0.49f, 0.06f) },      // cuello
+        { "Oso_Cabeza_Feliz", new Vector2(0.49f, 0.06f) },  // la misma cabeza, tranquila (al liberarlo)
         { "Oso_Brazo_Der", new Vector2(0.38f, 0.77f) },   // hombro
         { "Oso_Brazo_Izq", new Vector2(0.69f, 0.77f) },
         { "Oso_Pierna_Der", new Vector2(0.49f, 0.90f) },  // cadera
@@ -133,6 +134,7 @@ public static partial class ConstruirJuego
         ukuku.luzCalavera = luz;
         ukuku.estrellasAturdido = estrellas;
         ukuku.cabeza = cabeza;
+        ukuku.cabezaLiberada = piezas["Oso_Cabeza_Feliz"];
         ukuku.manos = new[] { manoIzq, manoDer };
         ukuku.pies = new[] { pieIzq, pieDer };
         ukuku.prefabDestello = prefabs["Destello"];

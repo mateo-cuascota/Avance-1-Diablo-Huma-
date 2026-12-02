@@ -216,8 +216,12 @@ public class GameManager : MonoBehaviour
     public void IrAlMenu()
     {
         // Al ganar el último nivel, el final del juego son los créditos
-        string destino = estado == Estado.Ganado && UltimoNivel && Application.CanStreamedLevelBeLoaded("Creditos")
-            ? "Creditos" : Progreso.EscenaSegura(escenaMenu, "MenuPrincipal");
+        string destino = Progreso.EscenaSegura(escenaMenu, "MenuPrincipal");
+        if (estado == Estado.Ganado && UltimoNivel)
+        {
+            if (Application.CanStreamedLevelBeLoaded("Epilogo")) destino = "Epilogo";
+            else if (Application.CanStreamedLevelBeLoaded("Creditos")) destino = "Creditos";
+        }
         CambiarEscena(() => PantallaCarga.Cargar(destino));
     }
 

@@ -169,7 +169,9 @@ public class MapaAndes : MonoBehaviour
             return;
         }
         Sonar(sonidoElegir);
-        Cargar(Progreso.Escenas[seleccion]);
+        string escena = Progreso.Escenas[seleccion];
+        if (n == 2 && !Progreso.PrologoNivel2Visto && Application.CanStreamedLevelBeLoaded("Prologo2")) escena = "Prologo2";
+        Cargar(escena);
     }
 
     public void Volver() { if (!cargando) Cargar(escenaMenu); }

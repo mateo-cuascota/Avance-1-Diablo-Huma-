@@ -138,13 +138,13 @@ public class HUDJuego : MonoBehaviour
             estrellasMostradas = true;
             StartCoroutine(AnimarEstrellas(gm));
         }
-        // En el último nivel, al ganar, el botón "Mapa" pasa a ser "Créditos" (final del juego)
+        // En el último nivel, al ganar, el botón "Mapa" pasa a ser "Ver el final" (epílogo y créditos)
         if (textoBotonMenu == null)
         {
             Transform b = panelFinal.transform.Find("Boton_Menu/Texto");
             if (b != null) textoBotonMenu = b.GetComponent<Text>();
         }
-        if (textoBotonMenu != null) textoBotonMenu.text = gm.Ganado && gm.UltimoNivel ? "Créditos" : "Mapa";
+        if (textoBotonMenu != null) textoBotonMenu.text = gm.Ganado && gm.UltimoNivel ? "Ver el final" : "Mapa";
 
         if (gm.Ganado)
         {

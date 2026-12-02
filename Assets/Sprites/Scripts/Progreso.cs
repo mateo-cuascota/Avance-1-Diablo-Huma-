@@ -37,6 +37,8 @@ public static class Progreso
         set { PlayerPrefs.SetInt(ClaveNuevo, value); PlayerPrefs.Save(); }
     }
 
+    public static bool PrologoNivel2Visto => PlayerPrefs.GetInt("PrologoNivel2", 0) == 1;
+
     public static bool Completado(int n) => PlayerPrefs.GetInt(Clave(n, "Completado"), 0) == 1;
     public static int Estrellas(int n) => PlayerPrefs.GetInt(Clave(n, "Estrellas"), 0);
     public static float MejorTiempo(int n) => PlayerPrefs.GetFloat(ClaveTiempo(n), -1f);
@@ -81,6 +83,8 @@ public static class Progreso
             PlayerPrefs.DeleteKey(ClaveTiempo(n));
         }
         PlayerPrefs.DeleteKey(ClaveHistoria);
+        PlayerPrefs.DeleteKey("PrologoNivel2");
+        PlayerPrefs.DeleteKey("EpilogoVisto");
         PlayerPrefs.DeleteKey(ClaveUltimo);
         PlayerPrefs.DeleteKey(ClaveNuevo);
         PlayerPrefs.Save();

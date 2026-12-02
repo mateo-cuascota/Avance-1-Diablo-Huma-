@@ -127,6 +127,7 @@ public static partial class ConstruirJuego
         AmpliarNivel1();
         CrearMenu();
         CrearHistoria();
+        CrearPrologoYEpilogo();
         CrearMapa();
         CrearCreditos();
         CrearOso();
@@ -1865,11 +1866,12 @@ public static partial class ConstruirJuego
             new EditorBuildSettingsScene(RutaHistoria, true),
             new EditorBuildSettingsScene(RutaMapa, true),
             new EditorBuildSettingsScene(RutaNivel, true),
+            new EditorBuildSettingsScene(RutaPrologo2, true),
             new EditorBuildSettingsScene(RutaNivel2, true),
+            new EditorBuildSettingsScene(RutaEpilogo, true),
             new EditorBuildSettingsScene(RutaCreditos, true),
         };
-        if (!File.Exists(RutaNivel2))      // si todavía no se construyó el Nivel 2, no se incluye
-            escenas = escenas.Where(e => e.path != RutaNivel2).ToArray();
+        escenas = escenas.Where(e => File.Exists(e.path)).ToArray();     // solo las escenas que ya existen
         EditorBuildSettings.scenes = escenas;
 
         // Nombre del juego (aparece en la pestaña del navegador y en el pie de la versión web)

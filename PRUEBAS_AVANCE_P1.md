@@ -78,6 +78,14 @@ En la vista *Scene*, al seleccionar un objeto se dibujan *Gizmos* con el área d
 
 ## Lista de pruebas (marca ✔ al probar)
 
+### Mejoras · Bloque 3: historia completa
+- [ ] La primera vez que se entra al Nivel 2 desde el mapa aparece el prólogo (4 diapositivas, bosque marchito, Ukuku corrompido); las siguientes veces va directo al nivel
+- [ ] En el prólogo: ESPACIO avanza el texto y ESC lo salta; al terminar carga el Nivel 2
+- [ ] Al liberar al Ukuku, su cara cambia a una expresión tranquila
+- [ ] Al ganar el Nivel 2 el botón dice "Ver el final" y lleva al epílogo (bosque vivo, Ukuku libre, Inti Raymi)
+- [ ] Al terminar el epílogo empiezan los créditos y después vuelve al menú
+- [ ] "Borrar progreso" también hace que el prólogo se vuelva a mostrar
+
 ### Mejoras · Bloque 2: coherencia visual
 - [ ] Menú: panel izquierdo con marco andino, nada encimado; Diablo Huma a la derecha y Supay arriba
 - [ ] Controles, Opciones y la caja de texto de la Historia tienen el mismo marco andino

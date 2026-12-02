@@ -16,6 +16,7 @@ public class OsoUkuku : MonoBehaviour
     public Light2D luzCalavera;
     public Transform[] estrellasAturdido;       // giran sobre la cabeza mientras está aturdido
     public Transform cabeza;
+    public Sprite cabezaLiberada;               // cara tranquila que aparece al romperse la calavera
     public Transform[] manos;                   // de ahí sale el polvo del golpe al suelo
     public Transform[] pies;
 
@@ -189,6 +190,11 @@ public class OsoUkuku : MonoBehaviour
             Destello.Crear(prefabDestello, calavera.bounds.center, colorSupay, 20);
             Destello.Crear(prefabDestello, calavera.bounds.center, Color.white, 12);
             calavera.gameObject.SetActive(false);
+        }
+        if (cabeza != null && cabezaLiberada != null)
+        {
+            var sr = cabeza.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.sprite = cabezaLiberada;
         }
         Sonar(sonidoLiberacion, 1f);
         Sacudir(0.25f, 0.3f);
